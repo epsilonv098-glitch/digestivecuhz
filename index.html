@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digestive Explorer — Explore. Understand. Discover the Journey of Digestion.</title>
+<meta name="description" content="Interactive 3D human digestive system: explore 11 organs, follow the food, learn, and quiz yourself.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<style>
+:root{
+  --bg0:#04070d;--bg1:#070d19;--bg2:#0b1424;
+  --surface:rgba(13,21,38,.62);--surface2:rgba(17,28,50,.55);--overlay:rgba(8,13,26,.82);
+  --line:rgba(125,180,255,.14);--line2:rgba(125,180,255,.3);
+  --cyan:#22d3ee;--teal:#2dd4bf;--blue:#38bdf8;--deep:#3b82f6;--violet:#7c5cff;
+  --orange:#ff8a3d;--amber:#fbbf24;--rose:#ff5d8f;
+  --ok:#34d399;--warn:#fbbf24;--bad:#fb7185;--info:#38bdf8;
+  --text:#eaf2ff;--muted:#93a7cc;--faint:#5c6f93;
+  --grad-p:linear-gradient(135deg,#22d3ee,#3b82f6 55%,#7c5cff);
+  --grad-w:linear-gradient(135deg,#fbbf24,#ff8a3d 60%,#ff5d8f);
+  --grad-m:linear-gradient(120deg,#22d3ee,#2dd4bf 30%,#ffd93b 58%,#ff8a3d 82%,#ff5d8f);
+  --r:22px;--r2:14px;--nav:68px;
+  --shadow:0 18px 50px -18px rgba(0,0,0,.65),0 0 0 1px rgba(125,180,255,.06);
+  --font-d:"Space Grotesk",system-ui,sans-serif;--font-b:"Inter",system-ui,sans-serif;--font-m:"JetBrains Mono",ui-monospace,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-b);background:var(--bg0);color:var(--text);line-height:1.6;overflow-x:hidden;min-height:100vh;
+  background-image:radial-gradient(1100px 600px at 85% -10%,rgba(34,211,238,.07),transparent 60%),radial-gradient(900px 700px at -10% 30%,rgba(124,92,255,.06),transparent 60%),radial-gradient(800px 600px at 60% 110%,rgba(255,138,61,.05),transparent 60%)}
+::selection{background:rgba(34,211,238,.35);color:#fff}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:rgba(9,15,28,.7)}
+::-webkit-scrollbar-thumb{background:linear-gradient(#22d3ee,#3b82f6);border-radius:8px;border:2px solid #0a101c}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(#67e8f9,#60a5fa)}
+*{scrollbar-width:thin;scrollbar-color:#22d3ee #0a101c}
+h1,h2,h3,h4{font-family:var(--font-d);line-height:1.15;letter-spacing:-.01em}
+a{color:var(--cyan);text-decoration:none}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+img{max-width:100%;display:block}
+input,select{font-family:inherit;color:var(--text)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:6px}
+/* ---------- background fx ---------- */
+#bgFx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#bgFx .blob{position:absolute;border-radius:50%;filter:blur(95px);opacity:.5}
+#bgFx .b1{width:560px;height:560px;left:-160px;top:-140px;background:radial-gradient(circle,rgba(34,211,238,.16),transparent 65%);animation:drift1 30s ease-in-out infinite alternate}
+#bgFx .b2{width:640px;height:640px;right:-200px;top:22%;background:radial-gradient(circle,rgba(255,138,61,.11),transparent 65%);animation:drift2 36s ease-in-out infinite alternate}
+#bgFx .b3{width:520px;height:520px;left:30%;bottom:-220px;background:radial-gradient(circle,rgba(124,92,255,.13),transparent 65%);animation:drift1 42s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(120px,90px) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-140px,-70px) scale(.9)}}
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")}
+/* ---------- nav ---------- */
+#navbar{position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:60;display:flex;align-items:center;gap:14px;padding:0 clamp(14px,3vw,32px);transition:.3s;border-bottom:1px solid transparent}
+#navbar.scrolled{background:rgba(6,10,20,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom-color:var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--font-d);font-weight:700;font-size:17px;color:var(--text);letter-spacing:.02em;white-space:nowrap}
+.logo b{background:var(--grad-p);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo svg{flex:none}
+#navLinks{display:flex;gap:4px;margin-left:auto}
+#navLinks a{position:relative;padding:8px 13px;border-radius:10px;color:var(--muted);font-weight:600;font-size:13.5px;transition:.2s}
+#navLinks a:hover{color:var(--text);background:rgba(125,180,255,.07)}
+#navLinks a.on{color:var(--cyan)}
+#navLinks a.on::after{content:"";position:absolute;left:13px;right:13px;bottom:2px;height:2px;border-radius:2px;background:var(--grad-p);box-shadow:0 0 10px rgba(34,211,238,.8)}
+.nav-right{display:flex;align-items:center;gap:10px;margin-left:8px}
+#soundBtn{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:12px;font-weight:700;color:var(--muted);transition:.2s;font-family:var(--font-m)}
+#soundBtn:hover{border-color:var(--line2);color:var(--text)}
+#soundBtn .eq{display:flex;align-items:flex-end;gap:2px;height:12px}
+#soundBtn .eq i{width:2.5px;background:var(--cyan);border-radius:2px;height:4px}
+#soundBtn.on .eq i{animation:eq 1s ease-in-out infinite}
+#soundBtn.on .eq i:nth-child(2){animation-delay:.2s}#soundBtn.on .eq i:nth-child(3){animation-delay:.4s}
+#soundBtn.on{color:var(--cyan);border-color:rgba(34,211,238,.35)}
+@keyframes eq{0%,100%{height:4px}50%{height:12px}}
+#menuBtn{display:none;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+#mobileMenu{display:none;position:fixed;top:var(--nav);left:10px;right:10px;z-index:59;background:var(--overlay);backdrop-filter:blur(20px);border:1px solid var(--line2);border-radius:18px;padding:10px;flex-direction:column;box-shadow:var(--shadow)}
+#mobileMenu.open{display:flex}
+#mobileMenu a{padding:13px 16px;border-radius:12px;color:var(--muted);font-weight:600}
+#mobileMenu a.on,#mobileMenu a:hover{color:var(--cyan);background:rgba(34,211,238,.07)}
+/* ---------- layout ---------- */
+#app{position:relative;z-index:2;padding-top:var(--nav);min-height:100vh}
+.wrap{max-width:1280px;margin:0 auto;padding:0 clamp(14px,3vw,32px)}
+section{scroll-margin-top:calc(var(--nav) + 16px)}
+.eyebrow{font-family:var(--font-m);font-size:11.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;gap:8px}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--grad-p);border-radius:2px}
+.sec-head{margin-bottom:30px}
+.sec-head h2{font-size:clamp(26px,3.4vw,40px);margin:10px 0 8px}
+.sec-head p{color:var(--muted);max-width:640px}
+.glass{background:var(--surface);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:var(--r2);font-weight:700;font-size:14px;border:1px solid var(--line2);background:var(--surface2);color:var(--text);transition:.2s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px);border-color:rgba(34,211,238,.5);box-shadow:0 8px 24px -8px rgba(34,211,238,.35)}
+.btn:active{transform:scale(.97)}
+.btn-p{background:var(--grad-p);color:#04121f;border:none;box-shadow:0 8px 26px -8px rgba(34,211,238,.55)}
+.btn-p:hover{box-shadow:0 12px 32px -8px rgba(59,130,246,.7)}
+.btn-w{background:var(--grad-w);color:#241002;border:none;box-shadow:0 8px 26px -8px rgba(255,138,61,.5)}
+.btn-sm{padding:7px 13px;font-size:12.5px;border-radius:10px}
+.btn-icon{padding:9px;border-radius:11px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:700;font-family:var(--font-m);border:1px solid var(--line);background:rgba(125,180,255,.06);color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.reveal.in{opacity:1;transform:none}
+.page-enter{animation:pageIn .5s cubic-bezier(.2,.7,.2,1)}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* ---------- 3D stage ---------- */
+.stage{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:radial-gradient(120% 100% at 50% 0%,#0c1730 0%,#060b16 55%,#04070d 100%);box-shadow:var(--shadow)}
+.stage::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(125,180,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(125,180,255,.045) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;mask-image:radial-gradient(80% 80% at 50% 50%,#000 30%,transparent 100%)}
+.stage-mount{position:absolute;inset:0}
+.stage-mount canvas{width:100%!important;height:100%!important;display:block;cursor:grab;touch-action:none}
+.stage-mount canvas:active{cursor:grabbing}
+.stage-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.stage-labels{position:absolute;inset:0;pointer-events:none;z-index:4}
+.lbl{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:rgba(8,14,28,.82);backdrop-filter:blur(8px);border:1px solid var(--line2);font-size:11.5px;font-weight:700;font-family:var(--font-m);color:var(--text);cursor:pointer;transition:border-color .2s,box-shadow .2s;white-space:nowrap;will-change:transform}
+.lbl:hover{border-color:var(--cyan);box-shadow:0 0 14px rgba(34,211,238,.35)}
+.stage-tip{position:absolute;z-index:6;pointer-events:none;padding:6px 12px;border-radius:10px;background:rgba(8,14,28,.9);border:1px solid var(--line2);font-size:12px;font-weight:700;display:none;transform:translate(14px,-30px);white-space:nowrap}
+.stage-tip small{color:var(--muted);font-weight:500;margin-left:6px}
+.hud{position:absolute;z-index:5;display:flex;gap:6px;align-items:center}
+.hud-tl{top:12px;left:12px}.hud-tr{top:12px;right:12px}.hud-bl{bottom:12px;left:12px}.hud-br{bottom:12px;right:12px}
+.hud .btn-icon,.hud .seg button{background:rgba(8,14,28,.8);backdrop-filter:blur(10px)}
+.seg{display:flex;border:1px solid var(--line2);border-radius:11px;overflow:hidden;background:rgba(8,14,28,.8);backdrop-filter:blur(10px)}
+.seg button{padding:8px 12px;font-size:11.5px;font-weight:700;font-family:var(--font-m);color:var(--muted);transition:.2s;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:none}
+.seg button:hover{color:var(--text)}
+.seg button.on{color:#04121f;background:var(--grad-p)}
+.hint-chip{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(8,14,28,.85);border:1px solid var(--line2);font-size:12px;color:var(--muted);font-family:var(--font-m);backdrop-filter:blur(10px);animation:hintPulse 2.4s ease-in-out infinite}
+@keyframes hintPulse{0%,100%{box-shadow:0 0 0 rgba(34,211,238,0)}50%{box-shadow:0 0 18px rgba(34,211,238,.3)}}
+.stage-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:30px;color:var(--muted);z-index:5}
+.stage-fallback h3{color:var(--text)}
+/* ---------- home ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:clamp(20px,3vw,44px);align-items:center;padding:clamp(28px,5vh,64px) 0 40px}
+.hero h1{font-size:clamp(38px,5.4vw,68px);font-weight:700;margin:16px 0 10px}
+.hero h1 .grad{background:var(--grad-m);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .tagline{font-family:var(--font-m);font-size:13px;color:var(--teal);letter-spacing:.08em;margin-bottom:14px}
+.hero p.lead{color:var(--muted);font-size:16px;max-width:520px;margin-bottom:26px}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.hero-stats{display:flex;gap:10px;flex-wrap:wrap}
+.hero-stage{height:clamp(400px,58vh,560px)}
+.stat-chip{display:flex;flex-direction:column;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
+.stat-chip b{font-family:var(--font-d);font-size:19px;color:var(--cyan)}
+.stat-chip span{font-size:11px;color:var(--faint);font-family:var(--font-m);letter-spacing:.04em}
+.home-sec{padding:52px 0}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;position:relative}
+.step{padding:24px;position:relative;overflow:hidden}
+.step::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--sc,var(--grad-p))}
+.step .num{font-family:var(--font-m);font-size:11px;color:var(--faint);letter-spacing:.2em}
+.step .ic{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;margin:12px 0;background:rgba(125,180,255,.08);border:1px solid var(--line2);color:var(--cyan)}
+.step h3{font-size:17px;margin-bottom:8px}
+.step p{font-size:13.5px;color:var(--muted)}
+.organs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.ocard{overflow:hidden;transition:.25s;position:relative;display:flex;flex-direction:column}
+.ocard:hover{transform:translateY(-5px);border-color:var(--oc,var(--cyan));box-shadow:0 16px 40px -14px var(--ocs,rgba(34,211,238,.3))}
+.ocard .thumb{height:150px;background:radial-gradient(90% 90% at 50% 40%,rgba(125,180,255,.1),transparent),#0a1120;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.ocard .thumb img{width:100%;height:100%;object-fit:contain;transition:transform .4s}
+.ocard:hover .thumb img{transform:scale(1.08) rotate(-1deg)}
+.ocard .thumb .glyph{color:var(--oc);opacity:.9}
+.ocard .body{padding:18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.ocard h3{font-size:17.5px;display:flex;align-items:center;gap:9px}
+.ocard .latin{font-size:11.5px;color:var(--faint);font-style:italic;font-family:var(--font-m)}
+.ocard p{font-size:13px;color:var(--muted);flex:1}
+.ocard .meta{display:flex;gap:8px;flex-wrap:wrap;font-size:11px}
+.ocard .actions{display:flex;gap:8px;margin-top:6px}
+.stats-band{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.big-stat{padding:26px;text-align:center}
+.big-stat b{font-family:var(--font-d);font-size:clamp(30px,3.6vw,44px);background:var(--grad-p);-webkit-background-clip:text;background-clip:text;color:transparent;display:block}
+.big-stat span{color:var(--muted);font-size:13px}
+.facts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.fact{padding:22px;position:relative;overflow:hidden}
+.fact::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,var(--fc,rgba(34,211,238,.14)),transparent 70%)}
+.fact .ic{color:var(--amber);margin-bottom:10px}
+.fact p{font-size:14px;color:var(--text)}
+.fact small{display:block;margin-top:10px;color:var(--faint);font-family:var(--font-m);font-size:10.5px;letter-spacing:.14em}
+.cta-banner{padding:clamp(28px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;background:linear-gradient(120deg,rgba(34,211,238,.1),rgba(124,92,255,.08) 50%,rgba(255,138,61,.1)),var(--surface);position:relative;overflow:hidden}
+.cta-banner h2{font-size:clamp(22px,3vw,32px);margin-bottom:8px}
+.cta-banner p{color:var(--muted);max-width:520px}
+/* ---------- explorer ---------- */
+.explorer{display:grid;grid-template-columns:272px minmax(0,1fr) 348px;gap:14px;padding:14px clamp(10px,2vw,24px);height:calc(100vh - var(--nav));min-height:640px}
+.exp-panel{display:flex;flex-direction:column;overflow:hidden}
+.panel-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.panel-head h3{font-size:14px;letter-spacing:.02em;flex:1}
+.panel-head .count{font-family:var(--font-m);font-size:10.5px;color:var(--faint)}
+.search-box{display:flex;align-items:center;gap:8px;margin:12px 14px 8px;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:rgba(6,10,20,.6);color:var(--faint)}
+.search-box input{flex:1;background:none;border:none;outline:none;font-size:13px;color:var(--text);min-width:0}
+.search-box input::placeholder{color:var(--faint)}
+.search-box:focus-within{border-color:rgba(34,211,238,.5);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
+.organ-list{flex:1;overflow-y:auto;padding:6px 10px 10px;display:flex;flex-direction:column;gap:3px}
+.organ-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;cursor:pointer;border:1px solid transparent;transition:.15s;position:relative}
+.organ-row:hover{background:rgba(125,180,255,.06)}
+.organ-row.sel{background:rgba(125,180,255,.09);border-color:var(--oc)}
+.organ-row.dim{opacity:.42}
+.organ-row .nm{flex:1;min-width:0}
+.organ-row .nm b{font-size:13px;display:block;line-height:1.25}
+.organ-row .nm span{font-size:10px;color:var(--faint);font-family:var(--font-m);letter-spacing:.06em;text-transform:uppercase}
+.organ-row .row-btn{padding:6px;border-radius:8px;color:var(--faint);display:flex;transition:.15s}
+.organ-row .row-btn:hover{color:var(--cyan);background:rgba(34,211,238,.1)}
+.organ-row .row-btn.off{color:var(--bad)}
+.panel-foot{padding:10px 14px;border-top:1px solid var(--line);display:flex;gap:8px}
+.exp-stage{min-height:0}
+.exp-right{display:flex;flex-direction:column;gap:14px;min-height:0}
+.exp-info{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.info-scroll{flex:1;overflow-y:auto;padding:18px}
+.info-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:34px 22px;color:var(--muted);flex:1}
+.info-empty .pulse{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(34,211,238,.4);color:var(--cyan);animation:hintPulse 2.4s infinite}
+.info-empty .quick{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.info-hero{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+.info-hero .th{width:104px;height:84px;flex:none;border-radius:14px;border:1px solid var(--line2);background:#0a1120;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.info-hero .th img{width:100%;height:100%;object-fit:contain}
+.info-hero h2{font-size:21px;display:flex;align-items:center;gap:9px}
+.info-hero .latin{font-size:11.5px;color:var(--faint);font-style:italic;font-family:var(--font-m)}
+.info-actions{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.info-sec{margin-bottom:16px}
+.info-sec h4{font-size:11px;font-family:var(--font-m);letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.info-sec p{font-size:13.5px;color:var(--muted)}
+.info-sec ul{list-style:none;display:flex;flex-direction:column;gap:6px}
+.info-sec ul li{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:flex-start}
+.info-sec ul li svg{flex:none;margin-top:3px;color:var(--ok)}
+.inside-box{padding:14px;border-radius:14px;background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);font-size:13.5px;color:var(--text)}
+.subs{display:flex;flex-direction:column;gap:7px}
+.sub{padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(125,180,255,.05);font-size:12.5px}
+.sub b{color:var(--amber);font-family:var(--font-m);font-size:12px}
+.sub span{color:var(--muted);display:block}
+.fact-mini{padding:11px 13px;border-radius:12px;border:1px solid rgba(251,191,36,.22);background:rgba(251,191,36,.05);font-size:12.5px;color:var(--text);display:flex;gap:9px;margin-bottom:7px}
+.fact-mini svg{flex:none;color:var(--amber);margin-top:2px}
+.info-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.info-stats div{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(125,180,255,.04)}
+.info-stats b{font-size:13px;font-family:var(--font-d);display:block;color:var(--teal)}
+.info-stats span{font-size:10px;color:var(--faint);font-family:var(--font-m);letter-spacing:.08em;text-transform:uppercase}
+.exp-controls{flex:none;max-height:46%;display:flex;flex-direction:column;overflow:hidden}
+.ctrl-scroll{overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:13px}
+.ctrl-row label{display:flex;justify-content:space-between;font-size:11px;font-family:var(--font-m);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.ctrl-row label output{color:var(--cyan)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--cyan) var(--fill,50%),rgba(125,180,255,.15) var(--fill,50%));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:#eaf2ff;border:3px solid var(--cyan);box-shadow:0 0 10px rgba(34,211,238,.6);cursor:grab;transition:.15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#eaf2ff;border:3px solid var(--cyan);cursor:grab}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tgl{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:rgba(125,180,255,.04);font-size:12px;font-weight:600;color:var(--muted);transition:.18s}
+.tgl:hover{border-color:var(--line2);color:var(--text)}
+.tgl.on{color:var(--cyan);border-color:rgba(34,211,238,.45);background:rgba(34,211,238,.08);box-shadow:inset 0 0 14px rgba(34,211,238,.06)}
+.tgl .sw{margin-left:auto;width:26px;height:15px;border-radius:99px;background:rgba(125,180,255,.18);position:relative;transition:.2s;flex:none}
+.tgl .sw::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#8fa3c8;transition:.2s}
+.tgl.on .sw{background:var(--grad-p)}
+.tgl.on .sw::after{left:13px;background:#fff}
+select{background:rgba(6,10,20,.7);border:1px solid var(--line2);border-radius:11px;padding:9px 12px;font-size:13px;outline:none;cursor:pointer;width:100%}
+select:focus{border-color:rgba(34,211,238,.5)}
+.ctrl-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.exp-tabs{display:none}
+#drawerBtn{display:none}
+.explorer.pseudo-fs{position:fixed;inset:0;z-index:120;height:100vh;background:var(--bg0);padding-top:14px}
+.explorer:fullscreen{height:100vh;background:var(--bg0);padding-top:14px}
+/* ---------- guide ---------- */
+.page-pad{padding:36px 0 70px}
+.guide-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:24px}
+.guide-tools .search-box{margin:0;flex:1;min-width:220px;max-width:380px}
+.filter-chips{display:flex;gap:7px;flex-wrap:wrap}
+.fchip{padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:12.5px;font-weight:700;color:var(--muted);transition:.18s}
+.fchip:hover{color:var(--text);border-color:var(--line2)}
+.fchip.on{color:#04121f;background:var(--grad-p);border-color:transparent}
+.guide-tools select{width:auto;min-width:170px}
+.view-tabs{display:flex;gap:8px;margin-bottom:22px}
+.no-results{padding:50px;text-align:center;color:var(--muted)}
+/* modal */
+#modalRoot{position:fixed;inset:0;z-index:110;display:none}
+#modalRoot.open{display:block}
+.modal-back{position:absolute;inset:0;background:rgba(3,6,12,.7);backdrop-filter:blur(6px);animation:fadeIn .25s}
+@keyframes fadeIn{from{opacity:0}}
+.modal-card{position:absolute;inset:4vh auto 4vh 50%;transform:translateX(-50%);width:min(680px,94vw);overflow-y:auto;padding:26px;animation:modalIn .35s cubic-bezier(.2,.7,.2,1);background:rgba(10,16,30,.92);backdrop-filter:blur(24px)}
+@keyframes modalIn{from{opacity:0;transform:translateX(-50%) translateY(26px)}}
+.modal-close{position:sticky;top:0;float:right;z-index:2}
+.modal-note{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--faint);font-family:var(--font-m)}
+/* compare */
+.cmp-head{display:grid;grid-template-columns:170px 1fr 44px 1fr;gap:12px;align-items:center;margin-bottom:18px}
+.cmp-grid{display:flex;flex-direction:column;gap:10px}
+.cmp-row{display:grid;grid-template-columns:170px 1fr 1fr;gap:12px;align-items:stretch}
+.cmp-row .k{display:flex;align-items:center;font-size:11px;font-family:var(--font-m);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px}
+.cmp-cell{padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;color:var(--text)}
+.cmp-cell.a{border-left:3px solid var(--ca)}.cmp-cell.b{border-left:3px solid var(--cb)}
+.cmp-card{padding:16px;text-align:center}
+.cmp-card .th{height:110px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.cmp-card .th img{max-height:110px;object-fit:contain}
+.cmp-card h3{font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+/* ---------- journey ---------- */
+.journey{display:grid;grid-template-columns:264px minmax(0,1fr);gap:16px;padding:20px clamp(10px,2vw,24px) 50px;align-items:start}
+.jrn-rail{padding:16px;display:flex;flex-direction:column;gap:5px;position:sticky;top:calc(var(--nav) + 14px)}
+.jrn-rail h3{font-size:13px;font-family:var(--font-m);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:4px 8px 10px}
+.jnode{display:flex;gap:12px;align-items:center;padding:10px;border-radius:13px;border:1px solid transparent;cursor:pointer;transition:.18s;text-align:left;width:100%}
+.jnode:hover{background:rgba(125,180,255,.06)}
+.jnode .ic{width:38px;height:38px;flex:none;border-radius:11px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line2);color:var(--muted);background:rgba(6,10,20,.5);transition:.2s}
+.jnode .tx b{font-size:13px;display:block;line-height:1.3}
+.jnode .tx span{font-size:10.5px;color:var(--faint);font-family:var(--font-m)}
+.jnode.done .ic{color:var(--ok);border-color:rgba(52,211,153,.4)}
+.jnode.act{border-color:var(--jc);background:rgba(125,180,255,.07);box-shadow:0 0 18px -6px var(--jc)}
+.jnode.act .ic{color:#04121f;background:var(--jc);border-color:transparent;box-shadow:0 0 16px var(--jc)}
+.jrn-main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.jrn-stage{height:clamp(420px,54vh,580px)}
+.jrn-overlay{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(4,8,16,.62);backdrop-filter:blur(8px);padding:20px}
+.jrn-overlay .inner{max-width:460px;text-align:center;padding:34px 30px;animation:modalIn2 .4s cubic-bezier(.2,.7,.2,1)}
+@keyframes modalIn2{from{opacity:0;transform:translateY(22px)}}
+.jrn-overlay h2{font-size:26px;margin:14px 0 10px}
+.jrn-overlay p{color:var(--muted);font-size:14px;margin-bottom:22px}
+.jrn-overlay .big-ic{width:72px;height:72px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--grad-w);color:#241002;box-shadow:0 0 40px rgba(255,138,61,.5)}
+.jrn-card{padding:0;overflow:hidden}
+.jrn-progress{display:flex;gap:4px;padding:14px 18px 0}
+.jseg{flex:1;height:5px;border-radius:5px;background:rgba(125,180,255,.12);overflow:hidden}
+.jseg i{display:block;height:100%;width:0;background:var(--grad-w);border-radius:5px}
+.jrn-body{padding:16px 20px 6px}
+.jrn-body .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.jrn-body .top .stg{font-family:var(--font-m);font-size:11px;color:var(--orange);letter-spacing:.16em}
+.jrn-body h3{font-size:20px;flex:1}
+.jrn-body p{color:var(--muted);font-size:14px;max-width:820px}
+.jrn-body .subs-row{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 4px}
+.jrn-controls{display:flex;align-items:center;gap:10px;padding:14px 18px 18px;flex-wrap:wrap}
+.jrn-controls .play{width:52px;height:52px;border-radius:50%;background:var(--grad-w);color:#241002;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px -6px rgba(255,138,61,.6);transition:.2s;flex:none}
+.jrn-controls .play:hover{transform:scale(1.07)}
+.jrn-controls .play:active{transform:scale(.95)}
+.jrn-controls select{width:auto}
+.jrn-controls .pct{margin-left:auto;font-family:var(--font-m);font-size:12px;color:var(--muted)}
+.jrn-controls .pct b{color:var(--orange)}
+/* ---------- learn ---------- */
+.learn{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+.learn-side{position:sticky;top:calc(var(--nav) + 14px);display:flex;flex-direction:column;gap:14px}
+.prog-card{padding:20px}
+.prog-card h3{font-size:15px;margin-bottom:4px}
+.prog-card .sub{font-size:12px;color:var(--faint);font-family:var(--font-m);margin-bottom:14px}
+.prog-bar{height:9px;border-radius:9px;background:rgba(125,180,255,.12);overflow:hidden;margin-bottom:8px}
+.prog-bar i{display:block;height:100%;background:var(--grad-p);border-radius:9px;transition:width .6s cubic-bezier(.2,.7,.2,1);box-shadow:0 0 12px rgba(34,211,238,.6)}
+.prog-pct{font-family:var(--font-m);font-size:12px;color:var(--cyan)}
+.lesson-list{padding:10px;display:flex;flex-direction:column;gap:4px}
+.lrow{display:flex;gap:11px;align-items:center;padding:11px 12px;border-radius:13px;border:1px solid transparent;text-align:left;width:100%;transition:.15s}
+.lrow:hover{background:rgba(125,180,255,.06)}
+.lrow.on{border-color:rgba(34,211,238,.4);background:rgba(34,211,238,.07)}
+.lrow .st{width:30px;height:30px;flex:none;border-radius:50%;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;font-family:var(--font-m);font-size:11.5px;color:var(--muted)}
+.lrow.done .st{background:var(--grad-p);color:#04121f;border-color:transparent}
+.lrow b{font-size:13px;line-height:1.3;display:block}
+.lrow span{font-size:10.5px;color:var(--faint);font-family:var(--font-m)}
+.lesson-article{padding:clamp(20px,3vw,36px)}
+.lesson-article .lhead{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.lesson-article .lnum{font-family:var(--font-m);font-size:12px;color:var(--cyan);letter-spacing:.2em}
+.lesson-article h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:16px}
+.lesson-article h3{font-size:16.5px;margin:22px 0 8px;color:var(--teal);display:flex;align-items:center;gap:8px}
+.lesson-article p{color:var(--muted);font-size:14.5px;margin-bottom:10px}
+.lesson-article p b,.lesson-article li b{color:var(--text)}
+.lesson-article ul{margin:0 0 10px 4px;list-style:none;display:flex;flex-direction:column;gap:6px}
+.lesson-article ul li{color:var(--muted);font-size:14px;display:flex;gap:9px}
+.lesson-article ul li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--cyan);flex:none;margin-top:9px}
+.model-link{display:inline-flex;align-items:center;gap:7px;margin:4px 8px 4px 0;padding:7px 13px;border-radius:999px;border:1px solid rgba(34,211,238,.35);background:rgba(34,211,238,.07);color:var(--cyan);font-size:12px;font-weight:700;transition:.18s}
+.model-link:hover{background:rgba(34,211,238,.15);transform:translateY(-1px)}
+.check-card{margin-top:26px;padding:20px;border-radius:18px;border:1px solid rgba(251,191,36,.3);background:rgba(251,191,36,.05)}
+.check-card h4{font-size:14px;color:var(--amber);display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.check-card .q{font-size:14.5px;font-weight:600;margin-bottom:12px}
+.check-opts{display:flex;flex-direction:column;gap:7px}
+.check-opt{padding:11px 14px;border-radius:12px;border:1px solid var(--line2);background:rgba(6,10,20,.5);text-align:left;font-size:13.5px;transition:.15s;display:flex;gap:10px;align-items:center}
+.check-opt:hover{border-color:rgba(34,211,238,.5)}
+.check-opt.good{border-color:var(--ok);background:rgba(52,211,153,.12);color:var(--ok)}
+.check-opt.badp{border-color:var(--bad);background:rgba(251,113,133,.1);color:var(--bad)}
+.lesson-nav{display:flex;justify-content:space-between;gap:10px;margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.glossary{margin-top:22px}
+.gloss-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:16px}
+.gloss{padding:15px 17px}
+.gloss b{font-family:var(--font-m);font-size:13px;color:var(--teal);display:block;margin-bottom:4px}
+.gloss p{font-size:12.5px;color:var(--muted)}
+.badge-earned{margin-top:14px;padding:13px;border-radius:14px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.35);color:var(--ok);font-size:12.5px;font-weight:700;display:flex;gap:9px;align-items:center}
+/* ---------- quiz ---------- */
+.quiz-wrap{max-width:860px;margin:0 auto}
+.diff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:24px 0}
+.diff-card{padding:22px;text-align:left;transition:.2s;cursor:pointer;position:relative;overflow:hidden}
+.diff-card:hover{transform:translateY(-4px)}
+.diff-card.on{border-color:var(--qc);box-shadow:0 0 26px -8px var(--qc)}
+.diff-card .ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(125,180,255,.08);color:var(--qc);border:1px solid var(--line2);margin-bottom:12px}
+.diff-card h3{font-size:17px;margin-bottom:4px}
+.diff-card p{font-size:12.5px;color:var(--muted)}
+.diff-card .best{margin-top:12px;font-family:var(--font-m);font-size:11px;color:var(--qc)}
+.q-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.q-head .qn{font-family:var(--font-m);font-size:13px;color:var(--muted)}
+.q-head .score{margin-left:auto;display:flex;gap:10px;align-items:center}
+.q-dots{display:flex;gap:5px;margin-bottom:22px;flex-wrap:wrap}
+.q-dot{width:100%;max-width:26px;flex:1;height:5px;border-radius:5px;background:rgba(125,180,255,.14)}
+.q-dot.good{background:var(--ok)}.q-dot.badp{background:var(--bad)}.q-dot.cur{background:var(--cyan);box-shadow:0 0 8px rgba(34,211,238,.7)}
+.q-card{padding:clamp(20px,3vw,32px)}
+.q-card .qtext{font-size:clamp(17px,2.2vw,21px);font-weight:700;font-family:var(--font-d);margin-bottom:18px}
+.q-img{width:min(320px,100%);height:190px;margin:0 auto 20px;border-radius:16px;border:1px solid var(--line2);background:radial-gradient(80% 80% at 50% 40%,rgba(125,180,255,.1),transparent),#0a1120;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.q-img img{max-height:100%;object-fit:contain}
+.q-opts{display:flex;flex-direction:column;gap:10px}
+.q-opt{display:flex;gap:13px;align-items:center;padding:14px 16px;border-radius:14px;border:1px solid var(--line2);background:rgba(6,10,20,.5);text-align:left;font-size:14.5px;font-weight:600;transition:.16s;width:100%}
+.q-opt:hover:not([disabled]){border-color:rgba(34,211,238,.55);transform:translateX(4px);background:rgba(34,211,238,.05)}
+.q-opt .key{width:30px;height:30px;flex:none;border-radius:9px;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-family:var(--font-m);font-size:12px;color:var(--muted)}
+.q-opt.good{border-color:var(--ok);background:rgba(52,211,153,.12);box-shadow:0 0 20px -6px rgba(52,211,153,.5)}
+.q-opt.good .key{background:var(--ok);color:#04121f;border-color:transparent}
+.q-opt.badp{border-color:var(--bad);background:rgba(251,113,133,.1);animation:shake .4s}
+.q-opt.badp .key{background:var(--bad);color:#fff;border-color:transparent}
+.q-opt[disabled]{cursor:default;opacity:.75}
+.q-opt.good[disabled],.q-opt.badp[disabled]{opacity:1}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.q-expl{margin-top:18px;padding:15px 17px;border-radius:14px;font-size:13.5px;display:flex;gap:11px;animation:pageIn .35s}
+.q-expl.ok{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.35)}
+.q-expl.no{background:rgba(251,113,133,.07);border:1px solid rgba(251,113,133,.35)}
+.q-expl b{display:block;margin-bottom:2px}
+.q-expl.ok b{color:var(--ok)}.q-expl.no b{color:var(--bad)}
+.q-expl p{color:var(--muted)}
+.q-foot{display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:10px;flex-wrap:wrap}
+.q-foot .kbd{font-family:var(--font-m);font-size:11px;color:var(--faint)}
+.results{padding:clamp(24px,4vw,44px);text-align:center}
+.ring-wrap{position:relative;width:170px;height:170px;margin:10px auto 20px}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-wrap .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-wrap .val b{font-family:var(--font-d);font-size:38px}
+.ring-wrap .val span{font-size:11px;font-family:var(--font-m);color:var(--faint);letter-spacing:.14em}
+.results h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
+.results .tier{color:var(--muted);margin-bottom:22px}
+.res-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:26px}
+.res-stats div{padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(125,180,255,.04)}
+.res-stats b{font-family:var(--font-d);font-size:20px;display:block}
+.res-stats span{font-size:10.5px;color:var(--faint);font-family:var(--font-m);letter-spacing:.1em;text-transform:uppercase}
+.review{text-align:left;margin-top:26px;display:flex;flex-direction:column;gap:8px}
+.rev{padding:13px 16px;border-radius:13px;border:1px solid var(--line);background:rgba(6,10,20,.4);font-size:13px;display:flex;gap:11px;align-items:flex-start}
+.rev svg{flex:none;margin-top:2px}
+.rev.ok svg{color:var(--ok)}.rev.no svg{color:var(--bad)}
+.rev .qq{font-weight:600}
+.rev .aa{color:var(--muted);font-size:12px;margin-top:3px}
+.rev .aa b{color:var(--ok)}
+/* ---------- footer / toast / loader ---------- */
+footer{position:relative;z-index:2;border-top:1px solid var(--line);background:rgba(5,9,17,.7);backdrop-filter:blur(10px);margin-top:30px}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px;padding:44px 0 30px}
+.foot-grid h4{font-size:12px;font-family:var(--font-m);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.foot-grid a{display:block;color:var(--faint);font-size:13.5px;padding:4px 0;transition:.15s}
+.foot-grid a:hover{color:var(--cyan)}
+.foot-grid p{color:var(--faint);font-size:12.5px;max-width:420px;margin-top:12px}
+.foot-base{padding:16px 0 22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--faint);font-family:var(--font-m)}
+#toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:150;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:11px;padding:12px 18px;border-radius:14px;background:rgba(9,15,29,.92);backdrop-filter:blur(16px);border:1px solid var(--line2);font-size:13.5px;font-weight:600;box-shadow:var(--shadow);animation:toastIn .35s cubic-bezier(.2,.7,.2,1);max-width:92vw}
+.toast svg{color:var(--cyan);flex:none}
+.toast button{color:var(--amber);font-weight:800;font-size:12.5px;padding:4px 8px;border-radius:8px}
+.toast button:hover{background:rgba(251,191,36,.12)}
+.toast.out{animation:toastOut .3s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(16px) scale(.95)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(10px) scale(.95)}}
+#loader{position:fixed;inset:0;z-index:200;background:var(--bg0);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .6s,visibility .6s}
+#loader.hide{opacity:0;visibility:hidden}
+#loader .coil path{stroke-dasharray:120;stroke-dashoffset:120;animation:draw 1.6s ease-in-out infinite}
+@keyframes draw{50%{stroke-dashoffset:0}100%{stroke-dashoffset:-120}}
+#loader .lt{font-family:var(--font-m);font-size:12px;color:var(--muted);letter-spacing:.2em}
+#loader .lb{width:210px;height:4px;border-radius:4px;background:rgba(125,180,255,.12);overflow:hidden}
+#loader .lb i{display:block;height:100%;width:40%;background:var(--grad-p);border-radius:4px;animation:load 1.2s ease-in-out infinite}
+@keyframes load{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+.confetti{position:fixed;inset:0;z-index:160;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:fall 1.5s ease-in forwards}
+@keyframes fall{to{transform:translate(var(--tx),105vh) rotate(var(--rr));opacity:0}}
+/* ---------- responsive ---------- */
+@media(max-width:1180px){
+  .explorer{grid-template-columns:minmax(0,1fr) 330px}
+  .exp-left{position:absolute;left:14px;top:14px;bottom:14px;width:270px;z-index:20;transform:translateX(-115%);transition:transform .3s cubic-bezier(.2,.7,.2,1);background:rgba(9,15,29,.94)}
+  .explorer{position:relative}
+  .exp-left.open{transform:none}
+  #drawerBtn{display:flex}
+  .hero{grid-template-columns:1fr}
+  .hero-stage{height:440px}
+  .steps{grid-template-columns:1fr 1fr}
+  .stats-band{grid-template-columns:1fr 1fr}
+  .journey{grid-template-columns:1fr}
+  .jrn-rail{position:static;flex-direction:row;overflow-x:auto;padding:10px}
+  .jrn-rail h3{display:none}
+  .jnode{flex:none;width:auto}
+  .jnode .tx span{display:none}
+  .learn{grid-template-columns:1fr}
+  .learn-side{position:static}
+}
+@media(max-width:820px){
+  #navLinks{display:none}
+  #menuBtn{display:flex}
+  .explorer{display:flex;flex-direction:column;height:auto;min-height:0}
+  .exp-stage{height:56vh;min-height:400px;flex:none}
+  .exp-left{position:static;transform:none;width:auto;display:none;background:var(--surface)}
+  .exp-right{display:contents}
+  .exp-info,.exp-controls{display:none;max-height:none}
+  .exp-info .info-scroll{max-height:60vh}
+  .exp-controls .ctrl-scroll{max-height:55vh}
+  .explorer[data-tab=organs] .exp-left{display:flex}
+  .explorer[data-tab=info] .exp-info{display:flex}
+  .explorer[data-tab=scene] .exp-controls{display:flex}
+  .exp-tabs{display:flex;gap:7px;order:2}
+  .exp-tabs button{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:13px;color:var(--muted)}
+  .exp-tabs button.on{color:#04121f;background:var(--grad-p);border-color:transparent}
+  .exp-stage{order:1}.exp-left{order:3}.exp-info{order:3}.exp-controls{order:3}
+  #drawerBtn{display:none}
+  .hud-tl .seg button{padding:8px 9px;font-size:10.5px}
+  .cmp-head{grid-template-columns:1fr 40px 1fr}
+  .cmp-head .spacer{display:none}
+  .cmp-row{grid-template-columns:1fr 1fr}
+  .cmp-row .k{grid-column:1/-1;padding:4px 6px 0}
+  .foot-grid{grid-template-columns:1fr;gap:20px}
+  .steps{grid-template-columns:1fr}
+  .hero h1{font-size:clamp(34px,9vw,46px)}
+  .jrn-controls .pct{width:100%;margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
+  .reveal{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div id="bgFx"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<div id="loader">
+  <svg class="coil" width="72" height="72" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="lg0" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#22d3ee"/><stop offset=".55" stop-color="#3b82f6"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><path d="M8 8 H20 a4 4 0 0 1 0 8 H12 a4 4 0 0 0 0 8 H24" stroke="url(#lg0)" stroke-width="2.6" stroke-linecap="round"/><circle cx="8" cy="8" r="2.2" fill="#22d3ee"/></svg>
+  <div class="lt" id="loaderText">INITIALIZING ANATOMY ENGINE</div>
+  <div class="lb"><i></i></div>
+</ </div>
+
+<nav id="navbar">
+  <a class="logo" href="#/home" aria-label="Digestive Explorer home">
+    <svg width="34" height="34" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="lg1" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#22d3ee"/><stop offset=".55" stop-color="#3b82f6"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="9" stroke="rgba(125,180,255,.25)"/><path d="M8 9 H19 a3.6 3.6 0 0 1 0 7.2 H13 a3.6 3.6 0 0 0 0 7.2 H24" stroke="url(#lg1)" stroke-width="2.5" stroke-linecap="round"/><circle cx="8" cy="9" r="2" fill="#22d3ee"/></svg>
+    DIGESTIVE<b>EXPLORER</b>
+  </a>
+  <div id="navLinks"></div>
+  <div class="nav-right">
+    <button id="soundBtn" data-action="sound" aria-label="Toggle sound"><span class="eq"><i></i><i></i><i></i></span><span id="soundLbl">SOUND</span></button>
+    <button id="menuBtn" data-action="menu" aria-label="Menu"></button>
+  </div>
+</nav>
+<div id="mobileMenu"></div>
+
+<main id="app"></main>
+<div id="modalRoot"></div>
+<div id="toasts"></div>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="#/home"><svg width="30" height="30" viewBox="0 0 32 32" fill="none"><path d="M8 9 H19 a3.6 3.6 0 0 1 0 7.2 H13 a3.6 3.6 0 0 0 0 7.2 H24" stroke="url(#lg1)" stroke-width="2.5" stroke-linecap="round"/><circle cx="8" cy="9" r="2" fill="#22d3ee"/></svg>DIGESTIVE<b>EXPLORER</b></a>
+        <p>Explore. Understand. Discover the Journey of Digestion. An interactive 3D learning lab for the human digestive system.</p>
+        <p style="color:#5c6f93"><b style="color:#93a7cc">Educational visualization.</b> Anatomy is stylized and simplified for learning. This is not medical advice — consult a qualified professional for health questions.</p>
+      </div>
+      <div><h4>Explore</h4><a href="#/home">Home</a><a href="#/explorer">3D Explorer</a><a href="#/organs">Organ Guide</a><a href="#/journey">Food Journey</a></div>
+      <div><h4>Learn</h4><a href="#/learn">Learning Center</a><a href="#/quiz">Quiz</a><a href="#/organs?tab=compare">Compare Organs</a><a href="#/learn">Glossary</a></div>
+    </div>
+    <div class="foot-base"><span>© 2026 DIGESTIVE EXPLORER · INTERACTIVE ANATOMY LAB</span><span>BUILT WITH THREE.JS · WEBGL · 11 ORGANS MAPPED</span></div>
+  </div>
+</footer>
+
+<script type="module">
+/* ================================================================
+   DIGESTIVE EXPLORER — single-file interactive anatomy platform
+   ================================================================ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, easeO=t=>1-Math.pow(1-t,3);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------------- icons (lucide-style, hand-built) ---------------- */
+const IC={
+menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
+vol:'<path d="M11 5 6.5 9H3v6h3.5L11 19V5z"/><path d="M15 9a4.2 4.2 0 0 1 0 6M17.8 6.6a8 8 0 0 1 0 10.8"/>',
+volx:'<path d="M11 5 6.5 9H3v6h3.5L11 19V5z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>',
+eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+eyeoff:'<path d="m4 4 16 16"/><path d="M9.9 5.9A9.4 9.4 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3.3 4M6.1 8A16 16 0 0 0 2.5 12S6 18.5 12 18.5a9 9 0 0 0 3.5-.7"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+play:'<path d="M7 5v14l12-7z" fill="currentColor" stroke="none"/>',
+pause:'<path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z" fill="currentColor" stroke="none"/>',
+next:'<path d="M6 5v14l9-7z" fill="currentColor" stroke="none"/><path d="M17.5 5v14" stroke-width="2.4"/>',
+prev:'<path d="M18 5v14l-9-7z" fill="currentColor" stroke="none"/><path d="M6.5 5v14" stroke-width="2.4"/>',
+restart:'<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
+max:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+min:'<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
+camera:'<path d="M4 8h3l2-2.5h6L17 8h3a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9.5A1.5 1.5 0 0 1 4 8z"/><circle cx="12" cy="13" r="3.4"/>',
+download:'<path d="M12 4v10m0 0 4-4m-4 4-4-4"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/>',
+check:'<path d="m4.5 12.5 5 5 10-11"/>',
+chevd:'<path d="m6 9 6 6 6-6"/>',chevr:'<path d="m9 6 6 6-6 6"/>',chevl:'<path d="m15 6-6 6 6 6"/>',
+arrowr:'<path d="M4 12h15m0 0-6-6m6 6-6 6"/>',arrowl:'<path d="M20 12H5m0 0 6-6m-6 6 6 6"/>',
+sparkles:'<path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/>',
+bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.8.6 1.5 1.6 1.5 2.6h4c0-1 .7-2 1.5-2.6A6 6 0 0 0 12 3z"/>',
+flask:'<path d="M9.5 3h5M10.5 3v5.2L4.8 18a2 2 0 0 0 1.8 3h10.8a2 2 0 0 0 1.8-3l-5.7-9.8V3"/><path d="M7.5 14h9"/>',
+cap:'<path d="m2.5 9 9.5-4.5L21.5 9 12 13.5z"/><path d="M6.5 11v4.5c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5V11"/><path d="M21.5 9v5"/>',
+book:'<path d="M12 6.5C10.5 5 8 4.5 2.5 4.5v14c5.5 0 8 .5 9.5 2 1.5-1.5 4-2 9.5-2v-14C16 4.5 13.5 5 12 6.5z"/><path d="M12 6.5v14"/>',
+pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/>',
+target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>',
+layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3.5 12.5 8.5 4.7 8.5-4.7"/><path d="m3.5 16.5 8.5 4.7 8.5-4.7"/>',
+shuffle:'<path d="M3 6h3c6 0 6 12 12 12h3"/><path d="M3 18h3c2.5 0 4-1.7 5.2-3.8M13.8 9.8C15 7.7 16.5 6 19 6h2"/><path d="m18 3 3 3-3 3M18 15l3 3-3 3"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/>',
+zap:'<path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z"/>',
+activity:'<path d="M3 12h4l2.5-7 5 14 2.5-7h4"/>',
+droplet:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+timer:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5"/>',
+trophy:'<path d="M8 4h8v6a4 4 0 0 1-8 0z"/><path d="M8 5H4.5v1.5A3.5 3.5 0 0 0 8 10M16 5h3.5v1.5A3.5 3.5 0 0 1 16 10"/><path d="M12 14v4M8.5 21h7M10 18h4"/>',
+star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/>',
+flame:'<path d="M12 3s1 3-1 5.5S8 12 8 14.5a4.5 4.5 0 0 0 9 0c0-2-1-3.5-2-4.5 0 1.5-1 2-1.5 2C14.5 9 15 5.5 12 3z"/>',
+sliders:'<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2.2"/><circle cx="9" cy="16" r="2.2"/>',
+compare:'<circle cx="6.5" cy="6.5" r="3"/><circle cx="17.5" cy="17.5" r="3"/><path d="M9.5 6.5H15a3 3 0 0 1 3 3v3M14.5 17.5H9a3 3 0 0 1-3-3v-3"/>',
+route:'<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h6a3.5 3.5 0 0 0 0-7h-5a3.5 3.5 0 0 1 0-7h6"/>',
+cube:'<path d="m12 2.5 8.5 4.9v9.2L12 21.5l-8.5-4.9V7.4z"/><path d="M12 12.2 20.5 7.4M12 12.2 3.5 7.4M12 12.2v9.3"/>',
+home:'<path d="m3.5 10.5 8.5-7 8.5 7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/>',
+list:'<path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><path d="M3.5 6h.5M3.5 12h.5M3.5 18h.5"/>',
+heart:'<path d="M12 20.5S3.5 15 3.5 8.9A4.6 4.6 0 0 1 12 6.3a4.6 4.6 0 0 1 8.5 2.6c0 6.1-8.5 11.6-8.5 11.6z"/><path d="M6 12h3l1.5-3 3 6 1.5-3h3"/>',
+atom:'<circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="9" ry="3.8"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(120 12 12)"/>',
+ccheck:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9"/>',
+cx:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
+gauge:'<path d="M5 19a9 9 0 1 1 14 0"/><path d="m12 13 4-4"/><circle cx="12" cy="13" r="1.4"/>',
+orbit:'<circle cx="12" cy="12" r="3.2"/><path d="M20.3 8.5c1.6 1 2.2 2.2 1.6 3.4-1 2.2-5.6 3.6-10.9 3.6S1.6 14 1 11.9c-.4-1.3.4-2.5 2-3.4"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+external:'<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M19 14v5.5A1.5 1.5 0 0 1 17.5 21h-11A1.5 1.5 0 0 1 5 19.5v-11A1.5 1.5 0 0 1 6.5 7H12"/>',
+percent:'<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.6"/><circle cx="17" cy="17" r="2.6"/>'};
+const icon=(n,s=18,st='')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${st?`style="${st}"`:''} aria-hidden="true">${IC[n]||IC.info}</svg>`;
+
+/* ============================ DATA ============================ */
+const ORGANS=[
+{id:'mouth',name:'Mouth',latin:'Cavitas oris',tag:'Alimentary canal',color:'#ff8fa3',size:'Oral cavity',transit:'30–60 sec',structure:'Muscular cavity with teeth, tongue and salivary gland openings',location:'The head — bounded by lips, cheeks, palate and tongue.',role:'Intake, chewing and the first chemical attack on starch.',food:true,
+short:'Where digestion begins: teeth crush food while saliva starts breaking down starch.',
+desc:'The mouth (oral cavity) is the entry point of the digestive tract. Teeth mechanically break food into smaller pieces while the tongue mixes it with saliva and shapes it into a soft ball called a bolus, ready for swallowing.',
+functions:['Mechanically breaks food down by chewing (mastication)','Mixes food with saliva to form a slippery bolus','Begins chemical digestion of starch','Houses taste receptors that sample food before swallowing'],
+inside:'Chewing multiplies the surface area of food so enzymes can reach more of it. Salivary amylase starts splitting starch into smaller sugars right in your mouth — which is why a cracker tastes sweeter the longer you chew it.',
+subs:[['Salivary amylase','Enzyme that begins starch digestion'],['Lingual lipase','Starts a small amount of fat digestion'],['Mucus','Lubricates the bolus for safe swallowing'],['Lysozyme','Antibacterial enzyme that protects the mouth']],
+facts:['Tooth enamel is the hardest substance in the human body.','Your salivary glands produce roughly 1–1.5 liters of saliva every day.','Digestion of starch begins here — before food ever reaches the stomach.'],
+keywords:'teeth tongue saliva bolus chew mastication amylase oral'},
+{id:'pharynx',name:'Pharynx',latin:'Pharynx (throat)',tag:'Alimentary canal',color:'#b388ff',size:'≈ 12–14 cm',transit:'~1 sec',structure:'Muscular funnel shared by the digestive and respiratory tracts',location:'The throat, behind the nose and mouth, above the esophagus.',role:'Routes swallowed food into the esophagus — and keeps it out of the airway.',food:true,
+short:'The throat crossroads where swallowing reflexes route food safely past the windpipe.',
+desc:'The pharynx is a muscular passageway shared by air and food. When you swallow, a precisely timed reflex lifts the larynx and folds the epiglottis over the windpipe, directing the bolus into the esophagus instead of the lungs.',
+functions:['Receives the bolus pushed back by the tongue','Triggers the involuntary swallowing reflex','Protects the airway using the epiglottis','Passes food into the esophagus'],
+inside:'Swallowing is a rapid, coordinated reflex involving more than 20 muscles. Breathing pauses for a fraction of a second while the epiglottis seals the airway — a switch that happens hundreds of times a day without your attention.',
+subs:[['Mucus','Keeps the passage slippery'],['Swallowing reflex','Neural coordination that guards the airway']],
+facts:['You swallow roughly 600 times a day — most of it without noticing.','The epiglottis works like a trapdoor: open for breathing, closed for swallowing.','Talking while swallowing can misroute food — hence “went down the wrong pipe.”'],
+keywords:'throat swallow epiglottis airway reflex'},
+{id:'esophagus',name:'Esophagus',latin:'Oesophagus',tag:'Alimentary canal',color:'#ffb454',size:'≈ 25 cm tube',transit:'~8 sec',structure:'Collapsible muscular tube with two sphincters',location:'Runs from the throat through the chest, behind the heart, to the stomach.',role:'A peristaltic express lane that delivers food to the stomach.',food:true,
+short:'A 25 cm muscular tube that squeezes food to the stomach with wave-like peristalsis.',
+desc:'The esophagus is a muscular tube that connects the pharynx to the stomach. It performs no chemical digestion of its own — its job is transport, using coordinated waves of contraction called peristalsis.',
+functions:['Moves the bolus by peristaltic waves','Lubricates passage with mucus','Opens the lower esophageal sphincter to admit food into the stomach','Closes the sphincter afterward to block acid reflux'],
+inside:'A ring of contraction forms above the bolus and travels downward at a few centimeters per second, squeezing food ahead of it. The lower esophageal (cardiac) sphincter then relaxes to let the bolus enter the stomach and snaps shut to keep acid out.',
+subs:[['Mucus','Lubrication for smooth transport'],['Lower esophageal sphincter','Muscular valve that prevents reflux']],
+facts:['Peristalsis is so effective you could swallow while hanging upside down.','Heartburn is stomach acid escaping past the lower esophageal sphincter.','Solids take about 8 seconds to reach the stomach; liquids arrive in about 1.'],
+keywords:'peristalsis tube swallow transport sphincter reflux gullet'},
+{id:'stomach',name:'Stomach',latin:'Gaster / Ventriculus',tag:'Alimentary canal',color:'#ff6b52',size:'Holds ≈ 1 L+',transit:'2–4 hours',structure:'J-shaped muscular sac with three muscle layers and a folded lining',location:'Upper-left abdomen, just below the diaphragm, between esophagus and small intestine.',role:'A churn-and-sterilize tank that turns meals into semi-liquid chyme.',food:true,
+short:'A muscular, J-shaped blender that churns food with acid into semi-liquid chyme.',
+desc:'The stomach is a muscular, J-shaped organ in the upper-left portion of the abdominal cavity. It temporarily stores food, mixes it with powerful gastric juices, and begins significant protein digestion before releasing chyme into the small intestine.',
+functions:['Temporarily stores food (stretches from ~75 mL to over 1 liter)','Mechanically mixes food through muscular contractions','Secretes gastric acid and digestive enzymes','Begins significant protein digestion','Meters chyme into the small intestine via the pyloric sphincter'],
+inside:'Three layers of muscle knead food while gastric glands release hydrochloric acid (pH ≈ 1.5–3.5) and pepsin. The acid unfolds proteins and kills most microbes; pepsin slices protein chains. After 2–4 hours, food becomes a semi-liquid called chyme, released a squirt at a time through the pyloric sphincter.',
+subs:[['Hydrochloric acid (HCl)','Creates pH 1.5–3.5; denatures proteins, kills microbes'],['Pepsin','Protein-digesting enzyme, activated by acid'],['Gastric lipase','Digests some fats'],['Intrinsic factor','Essential for vitamin B12 absorption later'],['Mucus + bicarbonate','Shield that stops the stomach digesting itself']],
+facts:['The stomach lining renews itself every few days to survive its own acid.','Gastric acid is strong enough to break down metal — your mucus barrier keeps it away from your own tissue.','The growling you hear (borborygmi) is muscle contractions moving gas and fluid.'],
+keywords:'chyme acid pepsin gastric churn pyloric protein HCl J-shaped'},
+{id:'liver',name:'Liver',latin:'Hepar',tag:'Accessory organ',color:'#e0455e',size:'≈ 1.5 kg',transit:'Food never enters',structure:'Solid, two-lobed gland — the largest internal organ',location:'Upper-right abdomen, tucked under the diaphragm above the stomach.',role:'The body’s chemical refinery: makes bile and processes everything absorbed.',food:false,
+short:'The largest internal organ: makes bile, processes nutrients and detoxifies the blood.',
+desc:'The liver is a large, reddish-brown gland in the upper-right abdomen. Food never passes through it, yet it is essential to digestion: it manufactures bile that emulsifies fat, and it processes nearly every nutrient absorbed from the gut.',
+functions:['Produces 500–1000 mL of bile daily to emulsify fats','Processes and stores nutrients delivered by the hepatic portal vein','Stores glycogen, iron and vitamins A, D, E, K and B12','Detoxifies drugs, alcohol and metabolic waste','Synthesizes blood proteins and clotting factors'],
+inside:'Blood rich in freshly absorbed nutrients arrives from the intestines through the hepatic portal vein. Liver cells rebuild, store or convert these molecules — balancing blood sugar, packaging fats and neutralizing toxins — while bile flows out through ducts toward the duodenum.',
+subs:[['Bile','Emulsifier (not an enzyme) that breaks fat into tiny droplets'],['Bilirubin','Recycled pigment from old red blood cells, excreted in bile']],
+facts:['The liver performs over 500 known functions.','It can regrow to full size from as little as ~25% of its tissue.','Almost all absorbed nutrients pass through the liver before reaching the rest of the body.'],
+keywords:'bile hepar detox glycogen portal emulsify accessory gland'},
+{id:'gallbladder',name:'Gallbladder',latin:'Vesica biliaris',tag:'Accessory organ',color:'#7ed957',size:'≈ 7–10 cm sac',transit:'Food never enters',structure:'Small pear-shaped muscular storage sac under the liver',location:'Nestled beneath the right lobe of the liver.',role:'Stores and concentrates bile, then sprays it onto fatty meals.',food:false,
+short:'A pear-shaped reservoir that stores bile and releases it when fat arrives.',
+desc:'The gallbladder is a small, pear-shaped sac tucked under the liver. Between meals it collects bile and concentrates it up to tenfold. When fatty food enters the small intestine, the hormone CCK makes it contract and eject bile through the bile duct.',
+functions:['Stores bile made by the liver','Concentrates bile by absorbing its water','Releases bile on demand when fat is detected','Delivers bile to the duodenum via the common bile duct'],
+inside:'Cholecystokinin (CCK), released by the duodenum when fat arrives, signals the gallbladder to squeeze. A jet of concentrated bile travels down the cystic and common bile ducts and sprays onto chyme, shattering fat globules into microscopic droplets that lipase can attack.',
+subs:[['Concentrated bile','5–10× stronger than fresh liver bile'],['Bile salts','The molecules that do the emulsifying']],
+facts:['You can live without a gallbladder — bile then drips continuously from the liver into the intestine.','Bile’s green-yellow color comes from recycled red blood cell pigment.','Its release is hormone-triggered: fat in the gut literally rings a chemical doorbell.'],
+keywords:'bile store concentrate CCK cystic duct pear fat'},
+{id:'pancreas',name:'Pancreas',latin:'Pancreas',tag:'Accessory organ',color:'#ffd93b',size:'≈ 15 cm',transit:'Food never enters',structure:'Elongated, tadpole-shaped dual gland behind the stomach',location:'Behind the stomach; its head nestles in the duodenum’s C-loop, tail toward the spleen.',role:'Ships the master enzyme cocktail plus bicarbonate — and manages blood sugar.',food:false,
+short:'The enzyme powerhouse: delivers amylase, lipase and proteases plus acid-neutralizing bicarbonate.',
+desc:'The pancreas is a soft, elongated gland lying behind the stomach. It is two organs in one: an exocrine gland that pours 1–1.5 liters of enzyme-rich pancreatic juice into the duodenum daily, and an endocrine gland whose islet cells release insulin and glucagon into the blood.',
+functions:['Secretes pancreatic amylase to digest starch','Secretes lipase — the main fat-digesting enzyme','Secretes proteases (trypsin, chymotrypsin) for proteins','Releases bicarbonate to neutralize stomach acid','Produces insulin and glucagon to regulate blood sugar'],
+inside:'Acidic chyme entering the duodenum triggers secretin and CCK release. The pancreas responds with bicarbonate to raise the pH and a cocktail of enzymes to finish digesting every major nutrient class. Proteases ship in inactive form and are switched on only inside the intestine.',
+subs:[['Pancreatic amylase','Finishes starch digestion'],['Pancreatic lipase','The workhorse of fat digestion'],['Trypsin & chymotrypsin','Protein-cutting enzymes (shipped inactive)'],['Bicarbonate','Neutralizes acidic chyme'],['Insulin & glucagon','Blood-sugar hormones (endocrine role)']],
+facts:['Its protein enzymes are shipped inactive so the pancreas doesn’t digest itself.','About one million islets of Langerhans manage your blood sugar.','Pancreatic juice is alkaline — it flips the gut environment from acidic to neutral.'],
+keywords:'insulin enzymes lipase trypsin bicarbonate islets juice accessory'},
+{id:'small',name:'Small Intestine',latin:'Intestinum tenue',tag:'Alimentary canal',color:'#ff7ac8',size:'≈ 6 m long',transit:'3–5 hours',structure:'Long coiled tube: duodenum → jejunum → ileum, lined with villi',location:'Coiled in the central abdomen, framed by the large intestine.',role:'The main event: completes digestion and absorbs ~90% of nutrients.',food:true,
+short:'Six meters of velvet-lined coils where digestion finishes and nutrients enter the body.',
+desc:'The small intestine is the longest part of the digestive tract — about 6 meters of narrow, coiled tube in three sections: duodenum, jejunum and ileum. Here bile and pancreatic juice complete digestion, and virtually all nutrient absorption takes place.',
+functions:['Completes chemical digestion of carbs, proteins and fats','Absorbs ~90% of nutrients from food','Moves chyme by segmentation (mixing) and peristalsis','Transfers sugars and amino acids to blood, fats to lymph','Passes remaining material to the large intestine'],
+inside:'Circular folds, millions of finger-like villi, and microscopic microvilli multiply the absorptive surface to roughly 30 m² — about half a badminton court. Brush-border enzymes (maltase, sucrase, lactase, peptidases) make the final cuts; sugars and amino acids cross into capillaries while fatty acids enter lymph vessels called lacteals.',
+subs:[['Maltase, sucrase, lactase','Brush-border enzymes splitting final sugars'],['Peptidases','Finish protein digestion into amino acids'],['Bile (from liver/gallbladder)','Emulsifies fat for lipase'],['Pancreatic enzymes','Do the bulk of chemical digestion here']],
+facts:['It is the longest section of the digestive tract — roughly 6 meters (20 ft).','Its absorptive surface, unfolded, would cover about half a badminton court.','Most absorbed fat enters the lymph first, not the blood — bypassing the liver initially.'],
+keywords:'duodenum jejunum ileum villi microvilli absorption lacteal nutrients coil'},
+{id:'colon',name:'Large Intestine',latin:'Intestinum crassum',tag:'Alimentary canal',color:'#4dd6c1',size:'≈ 1.5 m long',transit:'12–48 hours',structure:'Wider tube with pouches (haustra): cecum, colon, sigmoid',location:'Frames the small intestine: up the right side, across, down the left.',role:'Reclaims water and salts while trillions of microbes ferment the leftovers.',food:true,
+short:'The water-recovery frame where gut bacteria ferment fiber and feces take shape.',
+desc:'The large intestine is a wider, ~1.5-meter tube that frames the small intestine. It has no villi and makes no digestive enzymes; instead it absorbs water and electrolytes and hosts a vast microbial ecosystem that ferments fiber and manufactures vitamins.',
+functions:['Absorbs water and electrolytes (~1.5 L reclaimed daily)','Houses the gut microbiome that ferments indigestible fiber','Produces short-chain fatty acids and vitamins K and B via bacteria','Forms, compacts and stores feces','Moves contents with slow “mass movements”'],
+inside:'What arrives is liquid residue. As it travels the ascending → transverse → descending → sigmoid colon, water is pulled back into the body. Trillions of bacteria ferment fiber into short-chain fatty acids that feed the colon lining, and synthesize vitamin K. The remaining material is compacted into feces.',
+subs:[['Gut microbiome','~38 trillion bacteria doing metabolic work'],['Short-chain fatty acids','Fuel for colon cells, made from fiber'],['Vitamin K & B vitamins','Manufactured by resident bacteria'],['Mucus','Eases passage of increasingly solid contents']],
+facts:['Your colon hosts trillions of microbes — they outnumber your own cells.','The appendix may act as a safe-house for beneficial bacteria.','Colon transit is the slowest leg of the journey: typically 12–48 hours.'],
+keywords:'colon water haustra microbiome fiber bacteria cecum sigmoid ascending'},
+{id:'rectum',name:'Rectum',latin:'Rectum',tag:'Alimentary canal',color:'#5aa9ff',size:'≈ 12–15 cm',transit:'Hours (storage)',structure:'Straight final chamber with stretch-sensitive walls',location:'The last straight segment of the tract, in front of the sacrum.',role:'The holding chamber that decides when it’s time to go.',food:true,
+short:'A stretch-sensitive holding chamber that stores feces and signals the urge to go.',
+desc:'The rectum is the final straight section of the large intestine, about 12–15 cm long. Usually near-empty, it fills when mass movements deliver feces; stretch receptors in its wall then signal the brain that it is time for elimination.',
+functions:['Stores feces until elimination is convenient','Senses stretch and triggers the urge to defecate','Samples contents (solid, liquid or gas) via the sampling reflex','Coordinates with the anal sphincters to time release'],
+inside:'As the rectal wall stretches, nerves fire the defecation reflex: the internal anal sphincter relaxes automatically while the external sphincter stays under your voluntary control. If the moment isn’t right, the urge subsides as the rectum accommodates — until the next wave.',
+subs:[['Stretch receptors','Sensors that report fullness to the brain'],['Defecation reflex','Spinal reflex coordinating release']],
+facts:['Rectal sensors can distinguish gas from liquid from solid — the “sampling reflex.”','Ignoring the urge repeatedly can dull the reflex over time.','The rectum is normally almost empty between mass movements.'],
+keywords:'storage feces stretch urge defecation reflex sacrum'},
+{id:'anus',name:'Anus',latin:'Anus / canalis analis',tag:'Alimentary canal',color:'#8f9fff',size:'Canal ≈ 2.5–4 cm',transit:'Seconds',structure:'Terminal opening ringed by two sphincter muscles',location:'The very end of the digestive tract, at the pelvic floor.',role:'The exit gate — a two-lock system of involuntary and voluntary muscle.',food:true,
+short:'The exit: two sphincters — one automatic, one under your control — gate the final release.',
+desc:'The anus is the terminal opening of the digestive tract. Its short anal canal is guarded by two muscular rings: the internal sphincter (smooth muscle, involuntary) and the external sphincter (skeletal muscle, under conscious control). Together they make defecation both reflexive and deliberate.',
+functions:['Controls the exit of feces (defecation)','Maintains continence with constant sphincter tone','Distinguishes gas from solid via sensitive canal lining','Completes the digestive journey'],
+inside:'When the rectum signals and the moment is appropriate, the external sphincter relaxes voluntarily, abdominal muscles gently raise pressure, and the internal sphincter opens — waste leaves the body. Between visits, both rings stay contracted, holding the line automatically, even during sleep.',
+subs:[['Internal anal sphincter','Involuntary smooth-muscle lock'],['External anal sphincter','Voluntary skeletal-muscle lock']],
+facts:['The external sphincter is one of the few muscles that is both voluntarily controlled and automatically active during sleep.','Voluntary control of this sphincter is a skill learned in early childhood.','The anal canal lining is exquisitely sensitive — it fine-tunes the final decision.'],
+keywords:'exit sphincter defecation waste elimination canal continence'}
+];
+const OM=Object.fromEntries(ORGANS.map(o=>[o.id,o]));
+const JSTAGES=[
+{organ:'mouth',title:'Chewing & Saliva',time:'~30–60 seconds',color:'#d98a4b',scale:1,dur:6,desc:'Teeth crush the meal while the tongue mixes it with saliva. Salivary amylase begins splitting starch, and the food is shaped into a soft, slippery bolus.',subs:['Salivary amylase','Mucus','Lingual lipase']},
+{organ:'esophagus',title:'Swallow & Peristalsis',time:'~8 seconds',color:'#d98a4b',scale:.95,dur:5,desc:'The epiglottis seals the airway and the bolus drops into the esophagus. A wave of muscle contraction — peristalsis — squeezes it down to the stomach in about 8 seconds.',subs:['Peristalsis','Mucus','Lower esophageal sphincter']},
+{organ:'stomach',title:'Acid Churning',time:'2–4 hours',color:'#e8c07a',scale:.85,dur:8,desc:'Three muscle layers knead the food while hydrochloric acid (pH ≈ 1.5–3.5) and pepsin attack proteins and microbes. The meal becomes semi-liquid chyme, released gradually through the pyloric sphincter.',subs:['HCl (pH 1.5–3.5)','Pepsin','Gastric lipase','Mucus shield']},
+{organ:'small',title:'Digestion & Absorption',time:'3–5 hours',color:'#ffd93b',scale:.62,dur:11,desc:'Bile from the gallbladder emulsifies fat and pancreatic juice delivers enzymes plus bicarbonate. Digestion finishes, and villi absorb sugars, amino acids, fatty acids, vitamins and minerals — about 90% of the total.',subs:['Bile','Pancreatic amylase','Lipase','Trypsin','Brush-border enzymes']},
+{organ:'colon',title:'Water Recovery',time:'12–48 hours',color:'#a8703f',scale:.5,dur:8,desc:'The liquid residue enters the colon. Water and electrolytes are reclaimed, while trillions of bacteria ferment fiber and produce vitamins K and B. What remains is compacted into feces.',subs:['Microbiome','Vitamin K','Short-chain fatty acids','Electrolytes']},
+{organ:'rectum',title:'Storage & Signaling',time:'Until convenient',color:'#8a5a33',scale:.46,dur:4.5,desc:'Feces collect in the rectum. Stretch receptors notify the brain, triggering the defecation reflex — the internal sphincter relaxes automatically while the external one waits for your decision.',subs:['Stretch receptors','Defecation reflex']},
+{organ:'anus',title:'Elimination',time:'Seconds',color:'#7a4e2c',scale:.44,dur:3.5,desc:'When the moment is right, the external sphincter relaxes voluntarily and waste exits the body. The journey — typically 24–72 hours in real time — is complete.',subs:['Internal sphincter','External sphincter']}
+];
+const FACTS=[
+'Your gut has its own nervous system — hundreds of millions of neurons nicknamed the “second brain.”',
+'Food travels roughly 9 meters from mouth to anus — about the height of a three-story building.',
+'The small intestine’s absorptive surface, unfolded, would cover about half a badminton court.',
+'You produce around 7 liters of digestive juices every single day.',
+'Stomach acid can reach pH 1.5 — acidic enough to break down metal.',
+'The liver performs more than 500 known functions and can regrow from ~25% of its tissue.',
+'You swallow about 600 times a day, mostly without noticing.',
+'Peristalsis works against gravity — astronauts digest food just fine in zero-g.',
+'Trillions of microbes in your colon outnumber your own body’s cells.',
+'Gut bacteria manufacture vitamin K and several B vitamins for you.',
+'A full digestive journey typically takes 24–72 hours from first bite to final exit.',
+'The growl of a hungry stomach has a scientific name: borborygmi.',
+'Bile is not an enzyme — it’s a detergent-like emulsifier that shatters fat into droplets.',
+'The pancreas ships its protein-digesting enzymes inactive so it doesn’t digest itself.'];
+const GLOSSARY=[
+['Bolus','The soft, rounded ball of chewed food mixed with saliva that you swallow.'],
+['Chyme','The semi-liquid, acidic mixture of food and gastric juice that leaves the stomach.'],
+['Peristalsis','Wave-like muscle contractions that push contents along the digestive tract.'],
+['Segmentation','Rhythmic mixing contractions in the small intestine that churn chyme with enzymes.'],
+['Enzyme','A protein catalyst that speeds up a specific chemical reaction, like splitting starch.'],
+['Amylase','An enzyme (in saliva and pancreatic juice) that digests starch into smaller sugars.'],
+['Pepsin','The stomach’s protein-digesting enzyme, activated from pepsinogen by acid.'],
+['Bile','A liver-made emulsifier that breaks fat into tiny droplets so lipase can digest it.'],
+['Emulsification','Physically dispersing fat into microscopic droplets — mechanical, not chemical, digestion.'],
+['Villi','Millions of finger-like projections lining the small intestine that absorb nutrients.'],
+['Microvilli','Microscopic “brush border” folds on each villus cell, multiplying surface area further.'],
+['Lacteal','A lymph vessel inside each villus that absorbs digested fats.'],
+['Sphincter','A ring of muscle that opens and closes a passage, like the pyloric or anal sphincter.'],
+['Microbiome','The community of trillions of microbes living in your gut, aiding digestion and immunity.'],
+['Mastication','The technical term for chewing — mechanical digestion in the mouth.'],
+['Defecation','The elimination of feces through the anus, completing the digestive journey.']];
+const LESSONS=[
+{title:'Introduction to the Digestive System',time:'4 min',sections:[
+['One continuous tube','The digestive system is, at heart, a single ~9-meter tube running from mouth to anus — the <b>alimentary canal</b> — plus helper organs that pour in juices but never touch food themselves: the <b>liver, gallbladder and pancreas</b>.'],
+['Two big jobs','Everything the system does serves two goals: <b>break food down</b> into molecules small enough to cross into the body, and <b>absorb</b> those molecules — sugars, amino acids, fatty acids, vitamins, minerals and water — while safely discarding the rest.'],
+['A second brain','The gut wall contains hundreds of millions of neurons — the <b>enteric nervous system</b> — that coordinates contractions and secretions largely on its own, which is why it is nicknamed the “second brain.”']],
+links:['mouth','liver','small'],check:{q:'Which of these is an accessory organ — food never passes through it?',opts:['Stomach','Liver','Esophagus','Rectum'],a:1}},
+{title:'The Digestive Process',time:'5 min',sections:[
+['Six activities','Digestion unfolds as six overlapping activities: <b>ingestion</b> (taking food in), <b>propulsion</b> (swallowing and peristalsis), <b>mechanical digestion</b> (chewing, churning, emulsifying), <b>chemical digestion</b> (enzymes splitting molecules), <b>absorption</b> (nutrients crossing into blood or lymph), and <b>defecation</b> (eliminating residue).'],
+['The route','Food travels a fixed route: mouth → pharynx → esophagus → stomach → small intestine → large intestine → rectum → anus. Valves called <b>sphincters</b> guard each transition, keeping traffic one-way.'],
+['The timetable','A meal spends seconds in the mouth and esophagus, <b>2–4 hours</b> in the stomach, <b>3–5 hours</b> in the small intestine, and <b>12–48 hours</b> in the colon. Total journey: roughly <b>24–72 hours</b>, varying with the meal and the person.']],
+links:['stomach','colon'],check:{q:'What is the correct order of the journey?',opts:['Mouth → stomach → esophagus → small intestine','Mouth → esophagus → stomach → small intestine → large intestine','Mouth → liver → stomach → colon','Mouth → small intestine → stomach → large intestine'],a:1}},
+{title:'Mechanical vs Chemical Digestion',time:'5 min',sections:[
+['Mechanical: change the shape','<b>Mechanical digestion</b> physically breaks food apart without changing its chemistry: teeth crush (mastication), the stomach’s three muscle layers churn, the small intestine <b>segments</b> and mixes, and <b>bile emulsifies fat</b> into droplets. The goal is surface area — more exposed surface means faster enzyme action.'],
+['Chemical: change the molecules','<b>Chemical digestion</b> uses <b>enzymes</b> to cut large molecules into absorbable ones: amylases split starch into sugars, proteases split proteins into amino acids, lipases split fats into fatty acids and glycerol. Each enzyme fits its target like a key in a lock — and is not consumed by the reaction.'],
+['Teamwork','The two modes are partners: chewing helps amylase, churning helps pepsin, and emulsification (mechanical!) helps lipase (chemical). Even the stomach’s acid is a chemical assistant — it unfolds proteins so pepsin can reach the bonds.']],
+links:['mouth','stomach','gallbladder'],check:{q:'Bile breaking fat into tiny droplets is which kind of digestion?',opts:['Chemical — bile is an enzyme','Mechanical — it changes size, not chemistry','Neither — it is absorption','Both — bile splits fat molecules'],a:1}},
+{title:'Digestive Organs & Their Functions',time:'6 min',sections:[
+['The canal crew','<b>Mouth</b>: chews and starts starch digestion. <b>Pharynx & esophagus</b>: swallow and transport. <b>Stomach</b>: stores, churns, acidifies, starts protein digestion. <b>Small intestine</b>: finishes digestion and absorbs ~90% of nutrients. <b>Large intestine</b>: reclaims water, hosts microbes. <b>Rectum & anus</b>: store and release waste.'],
+['The accessory glands','The <b>liver</b> makes bile and processes everything absorbed. The <b>gallbladder</b> stores and concentrates that bile, releasing it when fat arrives. The <b>pancreas</b> ships the master enzyme cocktail (amylase, lipase, proteases) plus bicarbonate to neutralize acid — and separately manages blood sugar with insulin.'],
+['Explore them in 3D','Use the buttons below to jump straight to each organ in the interactive model. Try the <b>exploded view</b> slider in the 3D Explorer to see how the pieces fit together spatially.']],
+links:['mouth','pharynx','esophagus','stomach','liver','gallbladder','pancreas','small','colon','rectum','anus'],check:{q:'Which organ receives food directly from the esophagus?',opts:['Liver','Duodenum','Stomach','Colon'],a:2}},
+{title:'Nutrient Absorption',time:'5 min',sections:[
+['Built for surface area','The small intestine is engineered for absorption: circular folds, millions of <b>villi</b>, and microscopic <b>microvilli</b> multiply its inner surface to roughly <b>30 m²</b> — about half a badminton court packed into your abdomen.'],
+['Two shipping lanes','Sugars and amino acids cross the villus lining into <b>blood capillaries</b> and travel the <b>hepatic portal vein</b> straight to the liver for processing. Most fats take a different route: reassembled and packaged into particles that enter <b>lacteals</b> — lymph vessels — reaching the bloodstream near the heart before the liver sees them.'],
+['The final tally','By the end of the small intestine, about <b>90% of all nutrient absorption</b> is done. The colon’s job is mostly water and electrolytes, plus the metabolic bonus of its bacterial residents: short-chain fatty acids and vitamins K and B.']],
+links:['small','liver','colon'],check:{q:'Most absorbed fats first enter…',opts:['Blood capillaries directly','Lacteals (lymph vessels)','The hepatic portal vein','The bile duct'],a:1}},
+{title:'Waste Elimination',time:'4 min',sections:[
+['Reclaim before discard','About 1.5 liters of liquid residue enter the colon daily. The colon reclaims nearly all of that <b>water and electrolytes</b> — a crucial conservation job — while compacting what remains into feces: water, bacterial mass, fiber and shed cells.'],
+['Microbial partners','Trillions of bacteria ferment fiber your enzymes cannot touch, producing <b>short-chain fatty acids</b> that feed the colon lining, plus <b>vitamin K</b> and B vitamins you absorb. The appendix may serve as a reserve shelter for these helpful microbes.'],
+['The exit protocol','Mass movements deliver feces to the <b>rectum</b>, whose stretch receptors trigger the defecation reflex. The <b>internal anal sphincter</b> relaxes automatically; the <b>external sphincter</b> — under voluntary control — makes the final call. And the journey ends.']],
+links:['colon','rectum','anus'],check:{q:'Which vitamin do your gut bacteria help produce?',opts:['Vitamin C','Vitamin K','Vitamin D','Vitamin B12 (in the colon)'],a:1}}];
+const QUIZ=[
+{d:0,q:'Where does digestion begin?',o:['In the stomach','In the mouth','In the small intestine','In the esophagus'],a:1,e:'Chewing breaks food apart and salivary amylase starts digesting starch right in the mouth.'},
+{d:0,q:'Which organ stores food and churns it with acid?',o:['Liver','Gallbladder','Stomach','Pancreas'],a:2,e:'The stomach’s muscular walls mix food with HCl and pepsin, producing chyme.'},
+{d:0,q:'What is the wave-like muscle movement that pushes food along the tract?',o:['Segmentation','Peristalsis','Emulsification','Mastication'],a:1,e:'Peristalsis is a traveling ring of contraction that squeezes contents forward — even against gravity.'},
+{d:0,q:'Which organ PRODUCES bile?',o:['Gallbladder','Pancreas','Liver','Small intestine'],a:2,e:'The liver makes bile; the gallbladder only stores and concentrates it.'},
+{d:0,q:'Where does most nutrient absorption happen?',o:['Stomach','Large intestine','Small intestine','Rectum'],a:2,e:'About 90% of nutrient absorption occurs across the villi of the small intestine.'},
+{d:0,q:'What does the large intestine mainly absorb?',o:['Proteins','Fats','Water and electrolytes','Sugars'],a:2,e:'The colon reclaims ~1.5 L of water and salts daily while compacting the residue.'},
+{d:0,img:'stomach',q:'Identify this organ.',o:['Liver','Stomach','Pancreas','Gallbladder'],a:1,e:'The J-shaped muscular sac is the stomach — note the curve from fundus to pylorus.'},
+{d:1,q:'Which enzyme begins starch digestion in the mouth?',o:['Pepsin','Salivary amylase','Lipase','Trypsin'],a:1,e:'Salivary amylase (ptyalin) splits starch into smaller sugars while you chew.'},
+{d:1,q:'What is the semi-liquid mixture that leaves the stomach called?',o:['Bolus','Bile','Chyme','Lymph'],a:2,e:'Chyme is the acidic, semi-liquid result of gastric churning; the bolus is what you swallow.'},
+{d:1,q:'What is the gallbladder’s job?',o:['Make bile','Store and concentrate bile','Produce insulin','Absorb fat'],a:1,e:'It concentrates liver bile up to ~10× and ejects it when CCK signals that fat has arrived.'},
+{d:1,q:'Which structure stops food from entering the windpipe?',o:['Uvula','Pyloric sphincter','Epiglottis','Villi'],a:2,e:'The epiglottis folds over the larynx during swallowing, routing food into the esophagus.'},
+{d:1,q:'Food leaving the stomach enters which structure next?',o:['Colon','Duodenum (small intestine)','Ileum','Rectum'],a:1,e:'The pyloric sphincter meters chyme into the duodenum, the first section of the small intestine.'},
+{d:1,q:'Which organ secretes BOTH digestive enzymes and insulin?',o:['Liver','Pancreas','Gallbladder','Stomach'],a:1,e:'The pancreas is a dual gland: exocrine juice for the gut, endocrine hormones for the blood.'},
+{d:1,img:'liver',q:'Identify this organ.',o:['Stomach','Spleen','Liver','Pancreas'],a:2,e:'The large wedge-shaped gland is the liver — the biggest internal organ, in the upper-right abdomen.'},
+{d:1,q:'What is the purpose of villi and microvilli?',o:['Produce acid','Multiply surface area for absorption','Store bile','Kill bacteria'],a:1,e:'Folds + villi + microvilli expand the absorptive surface to ~30 m² — half a badminton court.'},
+{d:1,img:'pancreas',q:'Identify this organ.',o:['Gallbladder','Pancreas','Esophagus','Rectum'],a:1,e:'The elongated, tadpole-shaped gland behind the stomach is the pancreas.'},
+{d:2,q:'What is the approximate pH inside the stomach?',o:['pH 7 (neutral)','pH 1.5–3.5','pH 8–9','pH 5.5–6.5'],a:1,e:'Gastric HCl drives pH to ~1.5–3.5, denaturing proteins and killing most microbes.'},
+{d:2,q:'Which hormone triggers the gallbladder to contract?',o:['Insulin','Gastrin','Cholecystokinin (CCK)','Secretin'],a:2,e:'CCK is released by the duodenum when fat arrives and makes the gallbladder eject bile.'},
+{d:2,q:'Most digested fat is absorbed into…',o:['Blood capillaries','Lacteals (lymph vessels)','The bile duct','Colon cells'],a:1,e:'Fats are packaged into chylomicrons that enter lacteals; the lymph delivers them to blood near the heart.'},
+{d:2,q:'Why doesn’t the stomach digest its own wall?',o:['Its wall is made of keratin','Acid is too weak to harm tissue','A mucus–bicarbonate barrier plus rapid cell renewal','Pepsin only works on plant protein'],a:2,e:'A thick alkaline mucus shield and lining renewal every few days keep the acid and pepsin at bay.'},
+{d:2,q:'Pepsinogen is activated into pepsin by…',o:['Bile','Hydrochloric acid','Saliva','Bicarbonate'],a:1,e:'HCl cleaves inactive pepsinogen into active pepsin — safely outside the cells that make it.'},
+{d:2,q:'Bile aids fat digestion by…',o:['Chemically splitting triglycerides','Emulsifying fat into tiny droplets','Neutralizing stomach acid','Absorbing fatty acids directly'],a:1,e:'Bile is an emulsifier, not an enzyme: it multiplies fat’s surface area so lipase can do the chemistry.'}];
+const DIFFS=[{id:'easy',name:'Easy',desc:'Foundations · 10 questions',color:'#34d399',ic:'droplet'},{id:'medium',name:'Medium',desc:'Mechanisms · 12 questions',color:'#38bdf8',ic:'flask'},{id:'hard',name:'Hard',desc:'Deep cuts · 10 questions',color:'#fb7185',ic:'flame'},{id:'mixed',name:'Mixed',desc:'All levels · 15 questions',color:'#fbbf24',ic:'sparkles'}];
+
+/* ============================ STATE ============================ */
+const S={route:'home',params:{},selected:null,hover:null,searchHi:null,hidden:new Set(),isolated:null,
+explode:0,torsoOn:true,torsoOp:.16,labels:true,glow:1,autoRot:!RM,rotSpeed:.8,particles:true,
+quality:(navigator.hardwareConcurrency||8)<=4?'medium':'high',sound:store.get('de_sound',true),
+guideTab:'cards',guideQ:'',guideFilter:'all',guideSort:'journey',cmpA:'stomach',cmpB:'small',
+lesson:0,learnDone:new Set(store.get('de_learn',[])),glossQ:'',mobileTab:'scene',drawer:false,
+quiz:{phase:'setup',diff:'mixed',qs:[],idx:0,answers:[],score:0,streak:0,best:0,t0:0},
+jrn:{active:false,started:false,playing:false,stage:0,t:0,speed:1,done:false},
+facts:[0,1,2,3]};
+const learnSave=()=>store.set('de_learn',[...S.learnDone]);
+
+/* ============================ AUDIO ============================ */
+const AU={ctx:null,master:null,pad:null,hb:null,lastTick:0,
+init(){if(this.ctx)return;try{const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C();this.master=this.ctx.createGain();this.master.gain.value=S.sound?.5:0;this.master.connect(this.ctx.destination);this.startPad();this.startHeart();}catch(e){}},
+setOn(on){if(!this.ctx)return;const t=this.ctx.currentTime;this.master.gain.cancelScheduledValues(t);this.master.gain.linearRampToValueAtTime(on?.5:0,t+.25);},
+startPad(){const c=this.ctx,g=c.createGain();g.gain.value=.045;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=260;
+[55,82.5,110.3].forEach((fr,i)=>{const o=c.createOscillator();o.type=i?'sine':'triangle';o.frequency.value=fr;o.detune.value=i*4;o.connect(f);o.start();});
+const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.06;lg.gain.value=.02;lfo.connect(lg);lg.connect(g.gain);lfo.start();
+f.connect(g);g.connect(this.master);this.pad=g;},
+thump(vol){if(!this.ctx||!S.sound)return;const c=this.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(58,t);o.frequency.exponentialRampToValueAtTime(38,t+.14);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g);g.connect(this.master);o.start(t);o.stop(t+.2);},
+startHeart(){this.hb=setInterval(()=>{if(!S.sound||document.hidden)return;this.thump(.09);setTimeout(()=>this.thump(.055),260);},1700);},
+blip(fr,dur,vol,type='sine',slide){if(!this.ctx||!S.sound)return;const c=this.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(this.master);o.start(t);o.stop(t+dur+.05);},
+tick(){const n=performance.now();if(n-this.lastTick<70)return;this.lastTick=n;this.blip(1500,.04,.018,'square');},
+select(i){const scale=[0,3,5,7,10,12,15,17,19,22,24];this.blip(392*Math.pow(2,scale[i%11]/12),.5,.1);this.blip(392*Math.pow(2,scale[i%11]/12)*2,.3,.03);},
+good(){this.blip(660,.14,.09);setTimeout(()=>this.blip(880,.22,.09),110);setTimeout(()=>this.blip(1320,.3,.05),220);},
+bad(){this.blip(170,.3,.09,'sawtooth',110);},
+chime(){this.blip(523,.6,.07);this.blip(1046,.5,.03);},
+click(){this.blip(900,.05,.04);}};
+const armAudio=()=>{AU.init();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();};
+addEventListener('pointerdown',armAudio,{once:true});addEventListener('keydown',armAudio,{once:true});
+document.addEventListener('visibilitychange',()=>{if(!AU.ctx)return;document.hidden?AU.ctx.suspend():(S.sound&&AU.ctx.resume());});
+
+/* ============================ TOASTS ============================ */
+let toastId=0;const toastActs={};
+function toast(msg,ic='info',action){const id='t'+(++toastId);const el=document.createElement('div');el.className='toast';el.id=id;
+el.innerHTML=`${icon(ic,17)}<span>${msg}</span>${action?`<button data-action="toast-act" data-id="${id}">${action.label}</button>`:''}`;
+if(action)toastActs[id]=action.fn;$('#toasts').appendChild(el);
+setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.remove();delete toastActs[id]},320)},action?4200:2600);}
+function confetti(){if(RM)return;const c=document.createElement('div');c.className='confetti';const cols=['#22d3ee','#2dd4bf','#fbbf24','#ff8a3d','#ff5d8f','#7c5cff','#34d399'];
+for(let i=0;i<30;i++){const s=document.createElement('i');s.style.cssText=`left:${8+Math.random()*84}%;background:${cols[i%7]};--tx:${(Math.random()*160-80)}px;--rr:${Math.random()*720-360}deg;animation-delay:${Math.random()*.35}s`;c.appendChild(s);}
+document.body.appendChild(c);setTimeout(()=>c.remove(),2100);}
+
+/* ============================ NAV / ROUTER ============================ */
+const NAV=[['home','Home','home'],['explorer','3D Explorer','cube'],['organs','Organ Guide','book'],['journey','Food Journey','route'],['learn','Learning Center','cap'],['quiz','Quiz','zap']];
+function renderNav(){$('#navLinks').innerHTML=NAV.map(([r,l])=>`<a href="#/${r}" class="${S.route===r?'on':''}">${l}</a>`).join('');
+$('#mobileMenu').innerHTML=NAV.map(([r,l,ic])=>`<a href="#/${r}" class="${S.route===r?'on':''}" data-action="menu-close">${icon(ic,16,'margin-right:10px;vertical-align:-3px')}${l}</a>`).join('');
+$('#menuBtn').innerHTML=icon('menu',20);syncSoundBtn();}
+function syncSoundBtn(){const b=$('#soundBtn');b.classList.toggle('on',S.sound);$('#soundLbl').textContent=S.sound?'SOUND ON':'MUTED';b.querySelector('.eq').style.opacity=S.sound?1:.3;}
+function parseHash(){const h=location.hash.replace(/^#\/?/,'')||'home';const [r,qs]=h.split('?');const p={};if(qs)qs.split('&').forEach(kv=>{const[k,v]=kv.split('=');p[k]=decodeURIComponent(v||'')});return{r:NAV.some(n=>n[0]===r)?r:'home',p};}
+function route(){const{r,p}=parseHash();const prev=S.route;S.route=r;S.params=p;S.drawer=false;$('#mobileMenu').classList.remove('open');
+if(prev==='journey'&&r!=='journey')jExit();
+renderNav();const app=$('#app');app.innerHTML='';app.className='page-enter';
+({home:renderHome,explorer:renderExplorer,organs:renderGuide,journey:renderJourney,learn:renderLearn,quiz:renderQuiz})[r]();
+window.scrollTo(0,0);observeReveals();
+if(r==='home')Scene.mount($('#homeStage'),'home');else if(r==='explorer')Scene.mount($('#expStage'),'explorer');else if(r==='journey'){jEnter();Scene.mount($('#jrnStage'),'journey');}else Scene.unmount();
+if(p.organ){if(r==='explorer'){selectOrgan(p.organ,true);}else if(r==='organs'){if(p.tab==='compare'){S.guideTab='compare';renderGuideBody();}openModal(p.organ);}}
+if(r==='journey'&&p.autoplay){jStart();}
+if(r==='learn'&&p.lesson!=null){S.lesson=clamp(+p.lesson||0,0,LESSONS.length-1);lRender();}}
+addEventListener('hashchange',route);
+addEventListener('scroll',()=>$('#navbar').classList.toggle('scrolled',scrollY>10),{passive:true});
+
+/* ============================ REVEAL / COUNTERS ============================ */
+let IO;function observeReveals(){if(IO)IO.disconnect();IO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');if(e.target.dataset.count)runCounter(e.target);IO.unobserve(e.target);}}),{threshold:.12});
+$$('.reveal').forEach(el=>IO.observe(el));$$('[data-count]').forEach(el=>IO.observe(el));}
+function runCounter(el){const target=+el.dataset.count,suf=el.dataset.suf||'',dur=1300,t0=performance.now();
+const step=n=>{const p=clamp((n-t0)/dur,0,1);el.textContent=Math.round(target*easeO(p))+suf;if(p<1)requestAnimationFrame(step)};RM?el.textContent=target+suf:requestAnimationFrame(step);}
+
+/* ============================ SHARED SNIPPETS ============================ */
+const thumbImg=(o,cls='')=>o.thumb?`<img src="${o.thumb}" alt="3D render of ${esc(o.name)}" class="${cls}" draggable="false">`:`<span class="glyph">${icon('atom',54)}</span>`;
+const organCard=o=>`<article class="ocard glass reveal" style="--oc:${hexA(o.color,.55)};--ocs:${hexA(o.color,.28)}">
+<div class="thumb">${thumbImg(o)}</div><div class="body">
+<h3><span class="dot" style="background:${o.color};box-shadow:0 0 8px ${o.color}"></span>${o.name}</h3>
+<span class="latin">${o.latin}</span>
+<span class="chip" style="align-self:flex-start;color:${o.color};border-color:${hexA(o.color,.35)}">${o.tag}</span>
+<p>${o.short}</p>
+<div class="meta"><span class="chip">${icon('gauge',12)} ${o.size}</span><span class="chip">${icon('clock',12)} ${o.transit}</span></div>
+<div class="actions"><button class="btn btn-sm btn-p" data-action="open-modal" data-id="${o.id}">Learn More ${icon('arrowr',14)}</button>
+<button class="btn btn-sm btn-icon" data-action="locate" data-id="${o.id}" aria-label="Locate ${o.name} in 3D" title="Locate in 3D">${icon('target',15)}</button></div>
+</div></article>`;
+function stageHTML(id,hud){return `<div class="stage" id="${id}"><div class="stage-mount"></div><svg class="stage-lines"></svg><div class="stage-labels"></div><div class="stage-tip"></div>${hud}</div>`;}
+
+/* ============================ HOME ============================ */
+function renderHome(){const feat=['stomach','liver','small','pancreas'].map(id=>OM[id]);
+$('#app').innerHTML=`<div class="wrap">
+<section class="hero">
+<div>
+<div class="eyebrow reveal">Interactive Anatomy Lab</div>
+<h1 class="reveal" style="--d:.06s">Explore the Human<br><span class="grad">Digestive System</span></h1>
+<div class="tagline reveal" style="--d:.12s">EXPLORE. UNDERSTAND. DISCOVER THE JOURNEY OF DIGESTION.</div>
+<p class="lead reveal" style="--d:.16s">Rotate a living 3D model, click any of the 11 organs to inspect it, follow a meal from first bite to final exit, then prove what you learned. Anatomy has never been this hands-on.</p>
+<div class="hero-ctas reveal" style="--d:.2s">
+<a class="btn btn-p" href="#/explorer">${icon('cube',17)} Explore in 3D</a>
+<a class="btn btn-w" href="#/journey?autoplay=1">${icon('play',16)} Follow the Food</a>
+</div>
+<div class="hero-stats reveal" style="--d:.26s">
+<div class="stat-chip"><b>11</b><span>ORGANS MAPPED</span></div>
+<div class="stat-chip"><b>≈9 m</b><span>TRACT LENGTH</span></div>
+<div class="stat-chip"><b>24–72 h</b><span>FULL JOURNEY</span></div>
+</div></div>
+<div class="reveal" style="--d:.15s">
+${stageHTML('homeStage',`<div class="hud hud-tl"><span class="hint-chip">${icon('orbit',15)} LIVE 3D · drag to rotate · click an organ</span></div>
+<div class="hud hud-tr"><button class="btn btn-icon" data-action="go-explorer" aria-label="Open full 3D explorer" title="Open full explorer">${icon('max',17)}</button></div>`)}
+<style>#homeStage{height:clamp(400px,58vh,560px)}</style>
+</div></section>
+
+<section class="home-sec" id="how">
+<div class="sec-head reveal"><div class="eyebrow">The Big Picture</div><h2>How digestion works</h2><p>Four phases, one continuous pipeline. Every meal you have ever eaten has taken this exact route.</p></div>
+<div class="steps">
+${[['01','zap','Ingestion & Breakdown','Teeth crush food, saliva wets it, and amylase starts splitting starch — all before you swallow.','#22d3ee'],
+['02','flask','Digestion','The stomach churns with acid; then bile and pancreatic enzymes finish the chemical demolition in the small intestine.','#ff8a3d'],
+['03','droplet','Absorption','Millions of villi ferry sugars, amino acids and fats into blood and lymph — ~90% of nutrients enter here.','#2dd4bf'],
+['04','route','Elimination','The colon reclaims water, microbes ferment fiber, and the rectum and anus complete the journey.','#7c5cff']]
+.map(([n,ic,t,p,c],i)=>`<div class="step glass reveal" style="--d:${i*.08}s;--sc:${c}"><span class="num">PHASE ${n}</span><div class="ic" style="color:${c}">${icon(ic,22)}</div><h3>${t}</h3><p>${p}</p></div>`).join('')}
+</div></section>
+
+<section class="home-sec">
+<div class="sec-head reveal"><div class="eyebrow">Featured Organs</div><h2>Meet the machinery</h2><p>Four stars of the show — rendered live from the 3D model. The full guide covers all eleven.</p></div>
+<div class="organs-grid">${feat.map(organCard).join('')}</div>
+<div style="text-align:center;margin-top:26px" class="reveal"><a class="btn" href="#/organs">View all 11 organs ${icon('arrowr',15)}</a></div>
+</section>
+
+<section class="home-sec">
+<div class="stats-band">
+${[[9,' m','approx. tract length',''],[7,' L','digestive juices daily',''],[72,' h','max journey time',''],[38,' T','gut microbes (trillions)','']]
+.map(([n,suf,l],i)=>`<div class="big-stat glass reveal" style="--d:${i*.07}s"><b data-count="${n}" data-suf="${suf}">0${suf}</b><span>${l}</span></div>`).join('')}
+</div></section>
+
+<section class="home-sec">
+<div class="sec-head reveal" style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
+<div><div class="eyebrow">Did You Know?</div><h2>Strange but true</h2></div>
+<button class="btn" data-action="facts-shuffle">${icon('shuffle',16)} More facts</button></div>
+<div class="facts-grid" id="factsGrid">${factCards()}</div>
+</section>
+
+<section class="home-sec">
+<div class="cta-banner glass reveal">
+<div><div class="eyebrow">Ready to test yourself?</div><h2>Learn it. Then prove it.</h2><p>Six guided lessons build your foundation; a 22-question quiz bank with four difficulty modes checks every layer of it.</p></div>
+<div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="#/learn">${icon('cap',17)} Learning Center</a><a class="btn btn-p" href="#/quiz">${icon('zap',16)} Take the Quiz</a></div>
+</div></section>
+</div>`;}
+function factCards(){const cols=['rgba(34,211,238,.16)','rgba(255,138,61,.16)','rgba(124,92,255,.18)','rgba(45,212,191,.16)'];
+return S.facts.map((fi,i)=>`<div class="fact glass reveal" style="--d:${i*.06}s;--fc:${cols[i%4]}"><div class="ic">${icon('bulb',20)}</div><p>${FACTS[fi]}</p><small>FACT ${String(fi+1).padStart(2,'0')} / ${FACTS.length}</small></div>`).join('');}
+
+/* ============================ EXPLORER ============================ */
+function renderExplorer(){$('#app').innerHTML=`
+<section class="explorer" id="expSection" data-tab="${S.mobileTab}">
+<aside class="exp-left glass exp-panel">
+<div class="panel-head">${icon('list',16,'color:var(--cyan)')}<h3>Organs</h3><span class="count" id="organCount"></span></div>
+<div class="search-box">${icon('search',15)}<input id="organSearch" data-input="organSearch" placeholder="Search organs… (Enter to fly)" value="" aria-label="Search organs"></div>
+<div class="organ-list" id="organList"></div>
+<div class="panel-foot"><button class="btn btn-sm" style="flex:1" data-action="show-all">${icon('eye',14)} Show all</button><button class="btn btn-sm" style="flex:1" data-action="hide-all">${icon('eyeoff',14)} Hide all</button></div>
+</aside>
+${stageHTML('expStage',`
+<div class="hud hud-tl">
+<button class="btn btn-icon" id="drawerBtn" data-action="drawer" aria-label="Toggle organ list">${icon('list',17)}</button>
+<div class="seg" role="group" aria-label="Camera views">
+<button data-action="view" data-v="front">FRONT</button><button data-action="view" data-v="back">BACK</button><button data-action="view" data-v="left">L</button><button data-action="view" data-v="right">R</button>
+<button data-action="view" data-v="reset" title="Reset camera" aria-label="Reset camera">${icon('restart',14)}</button></div></div>
+<div class="hud hud-tr">
+<button class="btn btn-icon" data-action="labels" id="hudLabels" aria-label="Toggle labels" title="Labels">${icon('pin',17)}</button>
+<button class="btn btn-icon" data-action="screenshot" aria-label="Save screenshot" title="Screenshot">${icon('camera',17)}</button>
+<button class="btn btn-icon" data-action="fullscreen" id="fsBtn" aria-label="Fullscreen" title="Fullscreen">${icon('max',17)}</button></div>
+<div class="hud hud-bl" id="expHintWrap">${store.get('de_hint',false)||RM?'':`<span class="hint-chip" id="expHint">${icon('orbit',15)} Drag to orbit · scroll to zoom · right-drag to pan · click an organ</span>`}</div>`).join('')}
+<div class="exp-tabs">
+<button data-action="mtab" data-v="organs" class="${S.mobileTab==='organs'?'on':''}">${icon('list',14)} Organs</button>
+<button data-action="mtab" data-v="info" class="${S.mobileTab==='info'?'on':''}">${icon('info',14)} Details</button>
+<button data-action="mtab" data-v="scene" class="${S.mobileTab==='scene'?'on':''}">${icon('sliders',14)} Scene</button>
+</div>
+<div class="exp-right">
+<div class="exp-info glass exp-panel"><div class="info-scroll" id="expInfo"></div></div>
+<div class="exp-controls glass exp-panel">
+<div class="panel-head">${icon('sliders',16,'color:var(--orange)')}<h3>Scene Controls</h3><span class="count">LIVE</span></div>
+<div class="ctrl-scroll">
+${rangeRow('explode','Exploded view',0,100,Math.round(S.explode*100),'%')}
+${rangeRow('torsoOp','Body shell opacity',0,50,Math.round(S.torsoOp*100),'%')}
+${rangeRow('glow','Organ glow',0,200,Math.round(S.glow*100),'%')}
+${rangeRow('rotSpeed','Orbit speed',0,300,Math.round(S.rotSpeed*100),'%')}
+<div class="toggles">
+${tgl('autoRot','Auto-rotate',S.autoRot,'orbit')}${tgl('labels','Labels',S.labels,'pin')}
+${tgl('torso','Torso shell',S.torsoOn,'cube')}${tgl('particles','Particles',S.particles,'sparkles')}
+</div>
+<div class="ctrl-row"><label>Render quality</label>
+<select data-input="quality" aria-label="Render quality"><option value="low" ${S.quality==='low'?'selected':''}>Low · battery saver</option><option value="medium" ${S.quality==='medium'?'selected':''}>Medium · balanced</option><option value="high" ${S.quality==='high'?'selected':''}>High · full detail</option></select></div>
+<div class="ctrl-btns">
+<button class="btn btn-sm" data-action="random-organ">${icon('shuffle',14)} Surprise me</button>
+<button class="btn btn-sm" data-action="view" data-v="reset">${icon('restart',14)} Reset view</button>
+<button class="btn btn-sm" data-action="screenshot">${icon('download',14)} Export PNG</button>
+<button class="btn btn-sm" data-action="show-all">${icon('eye',14)} Show all</button>
+</div>
+<p style="font-size:10.5px;color:var(--faint);font-family:var(--font-m)">STYLIZED EDUCATIONAL MODEL · NOT MEDICAL ADVICE</p>
+</div></div>
+</div>
+</section>`;
+syncOrganList();syncInfo();syncHudLabels();}
+const rangeRow=(id,l,min,max,val,suf)=>`<div class="ctrl-row"><label>${l}<output id="out_${id}">${val}${suf}</output></label><input type="range" min="${min}" max="${max}" value="${val}" data-input="${id}" data-suf="${suf}" style="--fill:${(val-min)/(max-min)*100}%" aria-label="${l}"></div>`;
+const tgl=(act,l,on,ic)=>`<button class="tgl ${on?'on':''}" data-action="${act}" id="tgl_${act}" aria-pressed="${on}">${icon(ic,14)} ${l}<span class="sw"></span></button>`;
+function syncOrganList(){const list=$('#organList');if(!list)return;const q=(S.guideSearchQ||'').toLowerCase();
+list.innerHTML=ORGANS.map(o=>{const hid=S.hidden.has(o.id);return `<div class="organ-row ${S.selected===o.id?'sel':''} ${hid?'dim':''}" style="--oc:${hexA(o.color,.6)}" data-action="select" data-id="${o.id}" role="button" tabindex="0">
+<span class="dot" style="background:${o.color};box-shadow:0 0 7px ${o.color}"></span>
+<span class="nm"><b>${o.name}</b><span>${o.tag}</span></span>
+<button class="row-btn ${hid?'off':''}" data-action="vis" data-id="${o.id}" aria-label="${hid?'Show':'Hide'} ${o.name}" title="${hid?'Show':'Hide'}">${icon(hid?'eyeoff':'eye',15)}</button>
+<button class="row-btn" data-action="locate" data-id="${o.id}" aria-label="Fly to ${o.name}" title="Fly to organ">${icon('target',15)}</button></div>`}).join('');
+$('#organCount').textContent=`${ORGANS.length-S.hidden.size}/${ORGANS.length} VISIBLE`;}
+function infoHTML(o,modal){return `
+<div class="info-hero"><div class="th">${thumbImg(o)}</div><div><h2><span class="dot" style="background:${o.color};box-shadow:0 0 9px ${o.color}"></span>${o.name}</h2><span class="latin">${o.latin}</span><br><span class="chip" style="color:${o.color};border-color:${hexA(o.color,.4)};margin-top:6px">${o.tag}</span></div></div>
+<div class="info-actions">
+${modal?`<button class="btn btn-sm btn-p" data-action="locate" data-id="${o.id}">${icon('cube',14)} View in 3D</button>
+<button class="btn btn-sm" data-action="compare-jump" data-id="${o.id}">${icon('compare',14)} Compare</button>`:
+`<button class="btn btn-sm ${S.isolated===o.id?'btn-p':''}" data-action="isolate" data-id="${o.id}">${icon('target',14)} ${S.isolated===o.id?'Unisolate':'Isolate'}</button>
+<button class="btn btn-sm" data-action="locate" data-id="${o.id}">${icon('orbit',14)} Focus</button>
+<button class="btn btn-sm" data-action="vis" data-id="${o.id}">${icon(S.hidden.has(o.id)?'eye':'eyeoff',14)} ${S.hidden.has(o.id)?'Show':'Hide'}</button>
+<button class="btn btn-sm" data-action="open-modal" data-id="${o.id}">${icon('book',14)} Full page</button>`}
+</div>
+<div class="info-sec"><h4>${icon('info',13)} Description</h4><p>${o.desc}</p></div>
+<div class="info-sec"><h4>${icon('pin',13)} Location</h4><p>${o.location}</p></div>
+<div class="info-sec"><h4>${icon('activity',13)} Main functions</h4><ul>${o.functions.map(f=>`<li>${icon('check',13)}<span>${f}</span></li>`).join('')}</ul></div>
+<div class="info-sec"><h4>${icon('flask',13)} What happens inside</h4><div class="inside-box">${o.inside}</div></div>
+<div class="info-sec"><h4>${icon('droplet',13)} Key substances</h4><div class="subs">${o.subs.map(([n,r])=>`<div class="sub"><b>${n}</b><span>${r}</span></div>`).join('')}</div></div>
+<div class="info-sec"><h4>${icon('bulb',13)} Interesting facts</h4>${o.facts.map(f=>`<div class="fact-mini">${icon('sparkles',14)}<span>${f}</span></div>`).join('')}</div>
+<div class="info-stats"><div><b>${o.size}</b><span>Typical size</span></div><div><b>${o.transit}</b><span>Food transit</span></div></div>`;}
+function syncInfo(){const el=$('#expInfo');if(!el)return;const o=S.selected?OM[S.selected]:null;
+if(!o){el.innerHTML=`<div class="info-empty"><div class="pulse">${icon('target',26)}</div><h3 style="font-size:16px">Select an organ</h3><p style="font-size:13px">Click any organ in the model, a label, or the list — its full profile appears here.</p><div class="quick">${['stomach','liver','small','pancreas'].map(id=>`<button class="btn btn-sm" data-action="select" data-id="${id}"><span class="dot" style="background:${OM[id].color}"></span>${OM[id].name}</button>`).join('')}</div></div>`;return;}
+el.innerHTML=`<div style="display:flex;justify-content:flex-end;margin-bottom:4px"><button class="btn btn-icon btn-sm" data-action="close-info" aria-label="Close organ info">${icon('x',15)}</button></div>`+infoHTML(o,false);el.scrollTop=0;}
+function syncHudLabels(){const b=$('#hudLabels');if(b)b.style.color=S.labels?'var(--cyan)':'';}
+function selectOrgan(id,fly=true){if(!OM[id])return;S.selected=id;S.searchHi=null;
+if(S.hidden.has(id))S.hidden.delete(id);
+if(S.isolated&&S.isolated!==id)S.isolated=null;
+AU.select(ORGANS.findIndex(o=>o.id===id));
+syncOrganList();syncInfo();
+if(innerWidth<=820&&S.route==='explorer'){S.mobileTab='info';const sec=$('#expSection');sec.dataset.tab='info';$$('.exp-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v==='info'));}
+if(fly)Scene.focusOrgan(id);}
+function closeInfo(){S.selected=null;if(S.isolated){S.isolated=null;}syncOrganList();syncInfo();}
+
+/* ============================ GUIDE / MODAL / COMPARE ============================ */
+function renderGuide(){$('#app').innerHTML=`<div class="wrap page-pad">
+<div class="sec-head reveal"><div class="eyebrow">Organ Guide</div><h2>All eleven organs, up close</h2><p>Real 3D renders, searchable and filterable. Open any card for the full profile, or jump straight into the model.</p></div>
+<div class="view-tabs">
+<button class="fchip ${S.guideTab==='cards'?'on':''}" data-action="gtab" data-v="cards">${icon('book',14)} Organ Cards</button>
+<button class="fchip ${S.guideTab==='compare'?'on':''}" data-action="gtab" data-v="compare">${icon('compare',14)} Compare Organs</button>
+</div><div id="guideBody"></div></div>`;renderGuideBody();}
+function renderGuideBody(){const el=$('#guideBody');if(!el)return;
+$$('.view-tabs .fchip').forEach(b=>b.classList.toggle('on',b.dataset.v===S.guideTab));
+if(S.guideTab==='compare'){el.innerHTML=compareHTML();observeReveals();return;}
+el.innerHTML=`<div class="guide-tools">
+<div class="search-box">${icon('search',15)}<input data-input="guideSearch" placeholder="Search by name, enzyme, function…" value="${esc(S.guideQ)}" aria-label="Search organ guide"></div>
+<div class="filter-chips">${[['all','All organs'],['canal','Alimentary canal'],['accessory','Accessory organs']].map(([v,l])=>`<button class="fchip ${S.guideFilter===v?'on':''}" data-action="gfilter" data-v="${v}">${l}</button>`).join('')}</div>
+<select data-input="guideSort" aria-label="Sort organs" style="margin-left:auto"><option value="journey" ${S.guideSort==='journey'?'selected':''}>Sort · journey order</option><option value="az" ${S.guideSort==='az'?'selected':''}>Sort · A → Z</option><option value="za" ${S.guideSort==='za'?'selected':''}>Sort · Z → A</option></select>
+</div><div class="organs-grid" id="guideGrid"></div><div id="guideEmpty"></div>`;syncGuideGrid();}
+function guideFiltered(){let arr=ORGANS.filter(o=>{if(S.guideFilter==='canal'&&o.tag!=='Alimentary canal')return false;if(S.guideFilter==='accessory'&&o.tag!=='Accessory organ')return false;
+if(S.guideQ){const hay=(o.name+' '+o.latin+' '+o.keywords+' '+o.short).toLowerCase();if(!hay.includes(S.guideQ.toLowerCase()))return false;}return true;});
+if(S.guideSort==='az')arr=[...arr].sort((a,b)=>a.name.localeCompare(b.name));if(S.guideSort==='za')arr=[...arr].sort((a,b)=>b.name.localeCompare(a.name));return arr;}
+function syncGuideGrid(){const g=$('#guideGrid');if(!g)return;const arr=guideFiltered();
+g.innerHTML=arr.map(organCard).join('');$('#guideEmpty').innerHTML=arr.length?'':`<div class="no-results glass">${icon('search',26,'color:var(--faint)')}<p style="margin-top:10px">No organs match “${esc(S.guideQ)}”. Try “bile”, “villi” or “acid”.</p></div>`;observeReveals();}
+function openModal(id){const o=OM[id];if(!o)return;const m=$('#modalRoot');m.classList.add('open');document.body.style.overflow='hidden';
+m.innerHTML=`<div class="modal-back" data-action="close-modal"></div><div class="modal-card glass" role="dialog" aria-modal="true" aria-label="${esc(o.name)} details">
+<button class="btn btn-icon modal-close" data-action="close-modal" aria-label="Close">${icon('x',17)}</button>${infoHTML(o,true)}
+<div class="modal-note">EDUCATIONAL VISUALIZATION · SIMPLIFIED ANATOMY · NOT MEDICAL ADVICE</div></div>`;AU.click();}
+function closeModal(){$('#modalRoot').classList.remove('open');$('#modalRoot').innerHTML='';document.body.style.overflow='';}
+function compareHTML(){const a=OM[S.cmpA],b=OM[S.cmpB];
+const rows=[['Location',a.location,b.location],['Structure',a.structure,b.structure],['Main role in digestion',a.role,b.role],['Key substances',a.subs.map(s=>s[0]).join(', '),b.subs.map(s=>s[0]).join(', ')],['Food passes through?','Yes — part of the alimentary canal','No — accessory organ (juices only)'],['Typical size',a.size,b.size],['Time food spends here',a.transit,b.transit]];
+rows[4][1]=a.food?'Yes — part of the alimentary canal':'No — accessory organ (juices only)';rows[4][2]=b.food?'Yes — part of the alimentary canal':'No — accessory organ (juices only)';
+const sel=(v,cur)=>`<select data-input="${v}" aria-label="Compare organ ${v.slice(-1)}">${ORGANS.map(o=>`<option value="${o.id}" ${o.id===cur?'selected':''}>${o.name}</option>`).join('')}</select>`;
+const card=(o)=>`<div class="cmp-card glass"><div class="th">${thumbImg(o)}</div><h3><span class="dot" style="background:${o.color}"></span>${o.name}</h3><span class="chip" style="margin-top:6px;color:${o.color};border-color:${hexA(o.color,.4)}">${o.tag}</span><div style="margin-top:10px"><button class="btn btn-sm" data-action="locate" data-id="${o.id}">${icon('cube',13)} View in 3D</button></div></div>`;
+return `<div class="cmp-head"><div class="spacer"></div>${sel('cmpA',S.cmpA)}<button class="btn btn-icon" data-action="cmp-swap" aria-label="Swap organs">${icon('shuffle',16)}</button>${sel('cmpB',S.cmpB)}</div>
+<div class="cmp-row" style="--ca:${a.color};--cb:${b.color}"><div class="k"></div>${card(a)}${card(b)}</div>
+<div class="cmp-grid" style="--ca:${a.color};--cb:${b.color};margin-top:10px">${rows.map(([k,va,vb])=>`<div class="cmp-row"><div class="k">${k}</div><div class="cmp-cell a">${va}</div><div class="cmp-cell b">${vb}</div></div>`).join('')}</div>`;}
+
+/* ============================ JOURNEY ============================ */
+function renderJourney(){$('#app').innerHTML=`<div class="journey">
+<aside class="jrn-rail glass" id="jrnRail"><h3>The Route</h3>${JSTAGES.map((s,i)=>{const o=OM[s.organ];return `<button class="jnode" style="--jc:${o.color}" data-action="jgoto" data-v="${i}" id="jnode${i}">
+<span class="ic">${icon(['zap','route','flask','droplet','layers','clock','check'][i],17)}</span>
+<span class="tx"><b>${i+1}. ${s.title}</b><span>${o.name.toUpperCase()} · ${s.time.toUpperCase()}</span></span></button>`}).join('')}</aside>
+<div class="jrn-main">
+${stageHTML('jrnStage',`<div class="hud hud-tl"><span class="hint-chip" style="animation:none">${icon('route',15)} <span id="jStageChip">STAGE 1 / 7 · MOUTH</span></span></div>
+<div class="hud hud-tr"><button class="btn btn-icon" data-action="jfullscreen" aria-label="Fullscreen journey">${icon('max',17)}</button></div>
+<div class="jrn-overlay" id="jrnIntro"><div class="inner glass"><div class="big-ic">${icon('play',30)}</div><h2>Follow the Food</h2><p>Watch a glowing bolus travel the entire tract — chewed in the mouth, churned in acid, absorbed through villi, dried in the colon, and released. Every stage narrates the real biology.</p><button class="btn btn-w" style="font-size:16px;padding:14px 30px" data-action="jstart">${icon('play',18)} START JOURNEY</button></div></div>
+<div class="jrn-overlay" id="jrnDone" style="display:none"><div class="inner glass"><div class="big-ic" style="background:var(--grad-p);color:#04121f;box-shadow:0 0 40px rgba(34,211,238,.5)">${icon('trophy',30)}</div><h2>Journey complete!</h2><p>In real life this trip takes <b style="color:var(--orange)">24–72 hours</b>. You just did it in under a minute. Ready to prove you were paying attention?</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" data-action="jrestart">${icon('restart',15)} Replay</button><a class="btn btn-p" href="#/quiz">${icon('zap',15)} Take the quiz</a><a class="btn" href="#/explorer">${icon('cube',15)} Free explore</a></div></div></div>`)}
+<div class="jrn-card glass">
+<div class="jrn-progress">${JSTAGES.map((_,i)=>`<div class="jseg"><i id="jseg${i}"></i></div>`).join('')}</div>
+<div class="jrn-body" id="jrnBody"></div>
+<div class="jrn-controls">
+<button class="btn btn-icon" data-action="jrestart" aria-label="Restart journey" title="Restart">${icon('restart',17)}</button>
+<button class="btn btn-icon" data-action="jprev" aria-label="Previous stage" title="Previous">${icon('prev',17)}</button>
+<button class="play" data-action="jtoggle" id="jPlayBtn" aria-label="Play or pause">${icon('play',22)}</button>
+<button class="btn btn-icon" data-action="jnext" aria-label="Next stage" title="Next">${icon('next',17)}</button>
+<select data-input="jspeed" aria-label="Playback speed" style="width:auto"><option value="0.5">0.5× speed</option><option value="1" selected>1× speed</option><option value="1.5">1.5× speed</option><option value="2">2× speed</option></select>
+<span class="pct"><b id="jPct">0%</b> · <span id="jStageNum">STAGE 1/7</span></span>
+</div></div></div></div>`;jSyncCard();jSyncRail();}
+function jEnter(){S.jrn.active=true;if(!S.jrn.started&&!S.jrn.done){$('#jrnIntro')&&($('#jrnIntro').style.display='flex');}}
+function jExit(){S.jrn.active=false;S.jrn.playing=false;Scene.journeyReset();}
+function jStart(){S.jrn.started=true;S.jrn.playing=true;S.jrn.done=false;S.jrn.stage=0;S.jrn.t=0;
+const i=$('#jrnIntro');if(i)i.style.display='none';const d=$('#jrnDone');if(d)d.style.display='none';
+jSyncCard();jSyncRail();jSyncPlay();Scene.journeyStageFly(0);AU.chime();}
+function jToggle(){if(!S.jrn.started||S.jrn.done){jStart();return;}S.jrn.playing=!S.jrn.playing;jSyncPlay();AU.click();}
+function jSyncPlay(){const b=$('#jPlayBtn');if(b)b.innerHTML=icon(S.jrn.playing?'pause':'play',22);}
+function jGoto(i){if(!S.jrn.started){S.jrn.started=true;const el=$('#jrnIntro');if(el)el.style.display='none';}
+S.jrn.done=false;const d=$('#jrnDone');if(d)d.style.display='none';
+S.jrn.stage=clamp(i,0,6);S.jrn.t=0;S.jrn.playing=true;jSyncCard();jSyncRail();jSyncPlay();Scene.journeyStageFly(S.jrn.stage);AU.chime();}
+function jNext(){if(S.jrn.stage>=6){jFinish();}else jGoto(S.jrn.stage+1);}
+function jPrev(){jGoto(Math.max(0,S.jrn.stage-1));}
+function jFinish(){S.jrn.done=true;S.jrn.playing=false;S.jrn.t=1;jSyncPlay();jSyncRail();const d=$('#jrnDone');if(d)d.style.display='flex';AU.good();confetti();}
+function jSyncCard(){const el=$('#jrnBody');if(!el)return;const i=S.jrn.stage,s=JSTAGES[i],o=OM[s.organ];
+el.innerHTML=`<div class="top"><span class="stg">STAGE ${i+1} / 7</span><h3 style="color:${o.color}">${s.title}</h3><span class="chip" style="color:var(--orange);border-color:rgba(255,138,61,.4)">${icon('timer',12)} real time: ${s.time}</span></div>
+<p>${s.desc}</p><div class="subs-row">${s.subs.map(x=>`<span class="chip" style="color:${o.color};border-color:${hexA(o.color,.35)}">${icon('droplet',11)} ${x}</span>`).join('')}</div>`;
+const chip=$('#jStageChip');if(chip)chip.textContent=`STAGE ${i+1} / 7 · ${o.name.toUpperCase()}`;
+const num=$('#jStageNum');if(num)num.textContent=`STAGE ${i+1}/7`;}
+function jSyncRail(){JSTAGES.forEach((_,i)=>{const n=$('#jnode'+i);if(!n)return;n.classList.toggle('act',i===S.jrn.stage&&S.jrn.started&&!S.jrn.done);n.classList.toggle('done',S.jrn.started&&(i<S.jrn.stage||S.jrn.done));});}
+function jFrame(){if(!S.jrn.active||!S.jrn.started)return;const st=S.jrn.stage,t=S.jrn.t;
+for(let i=0;i<7;i++){const f=$('#jseg'+i);if(f)f.style.width=(i<st||S.jrn.done?100:i>st?0:t*100)+'%';}
+const total=S.jrn.done?100:Math.round((st+t)/7*100);const p=$('#jPct');if(p)p.textContent=total+'%';}
+
+/* ============================ LEARN ============================ */
+function renderLearn(){$('#app').innerHTML=`<div class="wrap page-pad"><div class="learn">
+<div class="learn-side">
+<div class="prog-card glass"><h3>${icon('cap',17,'color:var(--cyan);vertical-align:-3px')} Your progress</h3><div class="sub" id="learnSub"></div><div class="prog-bar"><i id="learnBar"></i></div><span class="prog-pct" id="learnPct"></span><div id="learnBadge"></div>
+<button class="btn btn-sm" style="margin-top:14px;width:100%" data-action="learn-reset" id="learnReset">${icon('restart',13)} Reset progress</button></div>
+<div class="lesson-list glass" id="lessonList"></div>
+</div>
+<div><article class="lesson-article glass" id="lessonArticle"></article>
+<section class="glossary"><div class="sec-head" style="margin-bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap"><div><div class="eyebrow">Terminology</div><h2 style="font-size:24px;margin-top:8px">Glossary</h2></div>
+<div class="search-box" style="margin:0;min-width:220px">${icon('search',14)}<input data-input="glossSearch" placeholder="Filter terms…" value="${esc(S.glossQ)}" aria-label="Filter glossary"></div></div>
+<div class="gloss-grid" id="glossGrid"></div></section></div>
+</div></div>`;lRender();}
+function lRender(){lSyncSide();lSyncArticle();lSyncGloss();}
+function lSyncSide(){const done=S.learnDone.size,pct=Math.round(done/LESSONS.length*100);
+const sub=$('#learnSub');if(sub)sub.textContent=`${done} OF ${LESSONS.length} LESSONS COMPLETE`;
+const bar=$('#learnBar');if(bar)bar.style.width=pct+'%';const pc=$('#learnPct');if(pc)pc.textContent=pct+'%';
+const badge=$('#learnBadge');if(badge)badge.innerHTML=done===LESSONS.length?`<div class="badge-earned">${icon('trophy',17)} Certified Digestion Explorer! <a href="#/quiz" style="margin-left:auto">Quiz →</a></div>`:'';
+const list=$('#lessonList');if(list)list.innerHTML=LESSONS.map((l,i)=>`<button class="lrow ${i===S.lesson?'on':''} ${S.learnDone.has(i)?'done':''}" data-action="lesson" data-v="${i}">
+<span class="st">${S.learnDone.has(i)?icon('check',14):i+1}</span><span><b>${l.title}</b><span>${l.time} read${S.learnDone.has(i)?' · COMPLETE':''}</span></span></button>`).join('');}
+function lSyncArticle(){const el=$('#lessonArticle');if(!el)return;const i=S.lesson,l=LESSONS[i],done=S.learnDone.has(i);
+el.innerHTML=`<div class="lhead"><span class="lnum">LESSON ${String(i+1).padStart(2,'0')} / ${String(LESSONS.length).padStart(2,'0')}</span><span class="chip">${icon('clock',12)} ${l.time}</span>${done?`<span class="chip" style="color:var(--ok);border-color:rgba(52,211,153,.4)">${icon('check',12)} COMPLETE</span>`:''}</div>
+<h2>${l.title}</h2>
+${l.sections.map(([h,p])=>`<h3>${icon('chevr',14)} ${h}</h3><p>${p}</p>`).join('')}
+<div style="margin-top:14px"><span style="font-size:11px;font-family:var(--font-m);color:var(--faint);letter-spacing:.14em">SEE IT IN THE MODEL →</span><div style="margin-top:8px">${l.links.map(id=>`<button class="model-link" data-action="locate" data-id="${id}"><span class="dot" style="background:${OM[id].color}"></span>${OM[id].name}</button>`).join('')}</div></div>
+<div class="check-card" id="checkCard"><h4>${icon('bulb',16)} Check your understanding</h4><div class="q">${l.check.q}</div>
+<div class="check-opts">${l.check.opts.map((o,oi)=>`<button class="check-opt" data-action="lcheck" data-v="${oi}" ${done?'disabled':''}>${icon(done&&oi===l.check.a?'ccheck':'chevr',15)} ${o}</button>`).join('')}</div>
+${done?`<p style="margin-top:12px;font-size:13px;color:var(--ok);font-weight:700">${icon('check',14)} Lesson complete — nice work.</p>`:`<div style="margin-top:12px"><button class="btn btn-sm" data-action="lmark" data-v="${i}">${icon('check',13)} Mark as read instead</button></div>`}</div>
+<div class="lesson-nav">
+<button class="btn btn-sm" data-action="lesson" data-v="${i-1}" ${i===0?'disabled':''}>${icon('arrowl',14)} Previous</button>
+${i<LESSONS.length-1?`<button class="btn btn-sm btn-p" data-action="lesson" data-v="${i+1}">Next lesson ${icon('arrowr',14)}</button>`:`<a class="btn btn-sm btn-w" href="#/quiz">${icon('zap',14)} Final quiz</a>`}
+</div>`;}
+function lSyncGloss(){const g=$('#glossGrid');if(!g)return;const q=S.glossQ.toLowerCase();
+g.innerHTML=GLOSSARY.filter(([t,d])=>!q||t.toLowerCase().includes(q)||d.toLowerCase().includes(q)).map(([t,d])=>`<div class="gloss glass"><b>${t}</b><p>${d}</p></div>`).join('')||'<p style="color:var(--muted)">No terms match.</p>';}
+function lComplete(i,silent){if(S.learnDone.has(i))return;S.learnDone.add(i);learnSave();lSyncSide();if(!silent){AU.good();toast('Lesson complete! Progress saved.','ccheck');}}
+
+/* ============================ QUIZ ============================ */
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+function buildSession(diff){let pool;
+if(diff==='easy')pool=[...QUIZ.filter(q=>q.d===0),...shuffle(QUIZ.filter(q=>q.d===1)).slice(0,3)];
+else if(diff==='medium')pool=[...QUIZ.filter(q=>q.d===1),...shuffle(QUIZ.filter(q=>q.d===0)).slice(0,3)];
+else if(diff==='hard')pool=[...QUIZ.filter(q=>q.d===2),...shuffle(QUIZ.filter(q=>q.d===1)).slice(0,4)];
+else pool=[...shuffle(QUIZ.filter(q=>q.d===0)).slice(0,5),...shuffle(QUIZ.filter(q=>q.d===1)).slice(0,5),...shuffle(QUIZ.filter(q=>q.d===2)).slice(0,5)];
+return shuffle(pool).map(q=>{const order=shuffle(q.o.map((_,i)=>i));return{...q,o:order.map(i=>q.o[i]),a:order.indexOf(q.a)};});}
+function renderQuiz(){$('#app').innerHTML=`<div class="wrap page-pad"><div class="quiz-wrap" id="quizRoot"></div></div>`;qRender();}
+function qRender(){const el=$('#quizRoot');if(!el)return;const Q=S.quiz;
+if(Q.phase==='setup'){const best=store.get('de_quiz_best',{});
+el.innerHTML=`<div class="sec-head reveal in" style="text-align:center"><div class="eyebrow" style="justify-content:center">Knowledge Check</div><h2>The Digestion Quiz</h2><p style="margin:0 auto">22 questions across three difficulty tiers — identification, function and process. Instant feedback, explanations, and a score you’ll want to beat.</p></div>
+<div class="diff-grid">${DIFFS.map(d=>`<button class="diff-card glass ${Q.diff===d.id?'on':''}" style="--qc:${d.color}" data-action="qdiff" data-v="${d.id}">
+<div class="ic">${icon(d.ic,20)}</div><h3>${d.name}</h3><p>${d.desc}</p><div class="best">${best[d.id]!=null?`BEST · ${best[d.id]}%`:'NOT ATTEMPTED'}</div></button>`).join('')}</div>
+<div style="text-align:center"><button class="btn btn-p" style="font-size:16px;padding:14px 36px" data-action="qstart">${icon('zap',18)} Start Quiz</button>
+<p style="margin-top:14px;font-size:12px;color:var(--faint);font-family:var(--font-m)">KEYBOARD: 1–4 TO ANSWER · ENTER FOR NEXT</p></div>`;return;}
+if(Q.phase==='run'){const q=Q.qs[Q.idx],ans=Q.answers[Q.idx],answered=ans!=null;
+el.innerHTML=`<div class="q-head"><span class="qn">QUESTION ${Q.idx+1} / ${Q.qs.length}</span>
+<span class="chip" style="color:${DIFFS[['easy','medium','hard'][q.d]].color}">${['EASY','MEDIUM','HARD'][q.d]}</span>
+${q.img?`<span class="chip" style="color:var(--violet)">${icon('eye',12)} IDENTIFY</span>`:''}
+<span class="score"><span class="chip" style="color:var(--ok)">${icon('check',12)} ${Q.score}</span>${Q.streak>1?`<span class="chip" style="color:var(--orange)">${icon('flame',12)} ${Q.streak} streak</span>`:''}</span></div>
+<div class="q-dots">${Q.qs.map((_,i)=>`<span class="q-dot ${Q.answers[i]!=null?(Q.answers[i]===Q.qs[i].a?'good':'badp'):i===Q.idx?'cur':''}"></span>`).join('')}</div>
+<div class="q-card glass">
+${q.img?`<div class="q-img">${OM[q.img].thumb?`<img src="${OM[q.img].thumb}" alt="Mystery organ — identify it">`:icon('atom',60)}</div>`:''}
+<div class="qtext">${q.q}</div>
+<div class="q-opts">${q.o.map((o,i)=>{let cls='';if(answered){if(i===q.a)cls='good';else if(i===ans)cls='badp';}
+return `<button class="q-opt ${cls}" data-action="qanswer" data-v="${i}" ${answered?'disabled':''}><span class="key">${'ABCD'[i]}</span><span style="flex:1">${o}</span>${answered&&i===q.a?icon('ccheck',18,'color:var(--ok)'):answered&&i===ans?icon('cx',18,'color:var(--bad)'):''}</button>`}).join('')}</div>
+${answered?`<div class="q-expl ${ans===q.a?'ok':'no'}">${icon(ans===q.a?'ccheck':'cx',20,`color:var(--${ans===q.a?'ok':'bad'});flex:none;margin-top:2px`)}<div><b>${ans===q.a?'Correct!':'Not quite.'}</b><p>${q.e}</p></div></div>`:''}
+<div class="q-foot"><span class="kbd">${answered?'PRESS ENTER ↵':'PRESS 1–4'}</span>
+${answered?`<button class="btn btn-p" data-action="qnext">${Q.idx+1<Q.qs.length?'Next question':'See results'} ${icon('arrowr',15)}</button>`:''}</div>
+</div>`;return;}
+/* results */
+const pct=Math.round(Q.score/Q.qs.length*100),C=2*Math.PI*54;
+const tier=pct>=90?['Digestion Master!','You could teach this class. Every enzyme, every organ — locked in.','trophy']:pct>=70?['Enzyme Expert','Strong work. A quick review of the misses and you’re at mastery.','award']:pct>=50?['Solid Foundation','The core pathway is yours. Revisit the Learning Center to sharpen the details.','cap']:['Keep Exploring','The gut is a long tube — take another lap through the lessons and try again.','route'];
+const mins=((performance.now()-Q.t0)/60000);
+el.innerHTML=`<div class="results glass">
+<div class="eyebrow" style="justify-content:center">Results · ${DIFFS.find(d=>d.id===Q.diff).name}</div>
+<div class="ring-wrap"><svg width="170" height="170"><circle cx="85" cy="85" r="54" stroke="rgba(125,180,255,.12)" stroke-width="11" fill="none"/><circle id="scoreRing" cx="85" cy="85" r="54" stroke="url(#rg)" stroke-width="11" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset 1.3s cubic-bezier(.2,.7,.2,1)"/><defs><linearGradient id="rg"><stop stop-color="#22d3ee"/><stop offset=".6" stop-color="#3b82f6"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs></svg>
+<div class="val"><b>${pct}%</b><span>${Q.score}/${Q.qs.length} CORRECT</span></div></div>
+<h2>${tier[0]}</h2><p class="tier">${tier[1]}</p>
+<div class="res-stats">
+<div><b style="color:var(--ok)">${Q.score}</b><span>Correct</span></div>
+<div><b style="color:var(--bad)">${Q.qs.length-Q.score}</b><span>Missed</span></div>
+<div><b style="color:var(--orange)">${Q.best}</b><span>Best streak</span></div>
+<div><b style="color:var(--cyan)">${mins<1?Math.round(mins*60)+'s':mins.toFixed(1)+'m'}</b><span>Time</span></div></div>
+<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+<button class="btn btn-p" data-action="qstart">${icon('restart',15)} Retry ${DIFFS.find(d=>d.id===Q.diff).name}</button>
+<button class="btn" data-action="qsetup">${icon('sliders',15)} Change difficulty</button>
+<a class="btn" href="#/learn">${icon('cap',15)} Review lessons</a></div>
+<div class="review"><h3 style="font-size:14px;font-family:var(--font-m);letter-spacing:.14em;color:var(--muted)">ANSWER REVIEW</h3>
+${Q.qs.map((q,i)=>{const ok=Q.answers[i]===q.a;return `<div class="rev ${ok?'ok':'no'}">${icon(ok?'ccheck':'cx',17)}<div><div class="qq">${i+1}. ${q.q}</div><div class="aa">${ok?`Your answer: <b>${q.o[q.a]}</b>`:`You chose “${q.o[Q.answers[i]]}” · correct: <b>${q.o[q.a]}</b>`}</div></div></div>`}).join('')}</div>
+</div>`;
+requestAnimationFrame(()=>requestAnimationFrame(()=>{const r=$('#scoreRing');if(r)r.style.strokeDashoffset=C*(1-pct/100);}));}
+function qStart(){const Q=S.quiz;Q.qs=buildSession(Q.diff);Q.idx=0;Q.answers=[];Q.score=0;Q.streak=0;Q.best=0;Q.t0=performance.now();Q.phase='run';qRender();AU.chime();}
+function qAnswer(i){const Q=S.quiz;if(Q.phase!=='run'||Q.answers[Q.idx]!=null)return;const q=Q.qs[Q.idx];Q.answers[Q.idx]=i;
+if(i===q.a){Q.score++;Q.streak++;Q.best=Math.max(Q.best,Q.streak);AU.good();}else{Q.streak=0;AU.bad();}qRender();}
+function qNext(){const Q=S.quiz;if(Q.answers[Q.idx]==null)return;
+if(Q.idx+1<Q.qs.length){Q.idx++;qRender();AU.click();}
+else{Q.phase='results';const pct=Math.round(Q.score/Q.qs.length*100);const best=store.get('de_quiz_best',{});
+if(best[Q.diff]==null||pct>best[Q.diff]){best[Q.diff]=pct;store.set('de_quiz_best',best);toast('New personal best!','trophy');}
+qRender();if(pct>=70){confetti();AU.good();}}}
+
+/* ============================ ACTIONS ============================ */
+document.addEventListener('click',e=>{
+const t=e.target.closest('[data-action]');if(!t)return;const a=t.dataset.action,id=t.dataset.id,v=t.dataset.v;
+switch(a){
+case 'sound':S.sound=!S.sound;store.set('de_sound',S.sound);armAudio();AU.setOn(S.sound);syncSoundBtn();if(S.sound)AU.click();break;
+case 'menu':$('#mobileMenu').classList.toggle('open');break;
+case 'menu-close':$('#mobileMenu').classList.remove('open');break;
+case 'go-explorer':location.hash='#/explorer';break;
+case 'select':selectOrgan(id,true);break;
+case 'locate':closeModal();if(S.route!=='explorer'){location.hash='#/explorer?organ='+id;}else selectOrgan(id,true);break;
+case 'vis':{e.stopPropagation();if(S.hidden.has(id))S.hidden.delete(id);else{S.hidden.add(id);if(S.isolated===id)S.isolated=null;}AU.click();syncOrganList();syncInfo();break;}
+case 'show-all':S.hidden.clear();S.isolated=null;syncOrganList();syncInfo();toast('All organs visible.','eye');AU.click();break;
+case 'hide-all':{const prev=new Set(S.hidden);ORGANS.forEach(o=>S.hidden.add(o.id));S.isolated=null;syncOrganList();syncInfo();toast('All organs hidden.','eyeoff',{label:'UNDO',fn:()=>{S.hidden=prev;syncOrganList();syncInfo();}});break;}
+case 'isolate':S.isolated=S.isolated===id?null:id;if(S.isolated)S.hidden.delete(id);syncInfo();syncOrganList();toast(S.isolated?`Isolated: ${OM[id].name}`:'Isolation off.','target');Scene.focusOrgan(id);AU.click();break;
+case 'close-info':closeInfo();AU.click();break;
+case 'view':Scene.view(v);AU.click();break;
+case 'labels':S.labels=!S.labels;$('#tgl_labels')?.classList.toggle('on',S.labels);$('#tgl_labels')?.setAttribute('aria-pressed',S.labels);syncHudLabels();AU.click();break;
+case 'torso':S.torsoOn=!S.torsoOn;$('#tgl_torso')?.classList.toggle('on',S.torsoOn);AU.click();break;
+case 'autoRot':S.autoRot=!S.autoRot;$('#tgl_autoRot')?.classList.toggle('on',S.autoRot);AU.click();break;
+case 'particles':S.particles=!S.particles;$('#tgl_particles')?.classList.toggle('on',S.particles);AU.click();break;
+case 'screenshot':Scene.screenshot();break;
+case 'fullscreen':toggleFS($('#expSection'));break;
+case 'jfullscreen':toggleFS($('.journey'));break;
+case 'random-organ':{const pool=ORGANS.filter(o=>o.id!==S.selected);const o=pool[Math.floor(Math.random()*pool.length)];selectOrgan(o.id,true);toast(`Surprise: ${o.name}!`,'shuffle');break;}
+case 'drawer':S.drawer=!S.drawer;$('.exp-left')?.classList.toggle('open',S.drawer);break;
+case 'mtab':S.mobileTab=v;$('#expSection').dataset.tab=v;$$('.exp-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));AU.click();break;
+case 'facts-shuffle':{S.facts=shuffle(FACTS.map((_,i)=>i)).slice(0,4);$('#factsGrid').innerHTML=factCards();observeReveals();AU.click();break;}
+case 'gtab':S.guideTab=v;renderGuideBody();AU.click();break;
+case 'gfilter':S.guideFilter=v;$$('.filter-chips .fchip').forEach(b=>b.classList.toggle('on',b.dataset.v===v));syncGuideGrid();AU.click();break;
+case 'open-modal':openModal(id);break;
+case 'close-modal':closeModal();break;
+case 'compare-jump':closeModal();S.cmpA=id;S.guideTab='compare';if(S.route==='organs')renderGuideBody();else location.hash='#/organs?tab=compare';break;
+case 'cmp-swap':[S.cmpA,S.cmpB]=[S.cmpB,S.cmpA];renderGuideBody();AU.click();break;
+case 'jstart':jStart();break;
+case 'jtoggle':jToggle();break;
+case 'jnext':jNext();break;
+case 'jprev':jPrev();break;
+case 'jrestart':jStart();break;
+case 'jgoto':jGoto(+v);break;
+case 'lesson':{const i=clamp(+v,0,LESSONS.length-1);S.lesson=i;lSyncSide();lSyncArticle();$('#lessonArticle')?.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});AU.click();break;}
+case 'lcheck':{const i=S.lesson,l=LESSONS[i],pick=+v;const btns=$$('#checkCard .check-opt');btns.forEach((b,bi)=>{b.disabled=true;if(bi===l.check.a)b.classList.add('good');else if(bi===pick)b.classList.add('badp');});
+if(pick===l.check.a){lComplete(i);setTimeout(lSyncArticle,900);}else{AU.bad();toast('Not quite — the right answer is highlighted.','cx');setTimeout(()=>{btns.forEach((b,bi)=>{b.disabled=false;b.classList.remove('good','badp')})},1600);}break;}
+case 'lmark':lComplete(+v);lSyncArticle();break;
+case 'learn-reset':{const b=$('#learnReset');if(b.dataset.arm){S.learnDone.clear();learnSave();lRender();toast('Progress reset.','restart');b.dataset.arm='';b.innerHTML=icon('restart',13)+' Reset progress';}
+else{b.dataset.arm='1';b.innerHTML=icon('cx',13)+' Click again to confirm';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.innerHTML=icon('restart',13)+' Reset progress';}},2600);}break;}
+case 'qdiff':S.quiz.diff=v;qRender();AU.click();break;
+case 'qstart':qStart();break;
+case 'qsetup':S.quiz.phase='setup';qRender();break;
+case 'qanswer':qAnswer(+v);break;
+case 'qnext':qNext();break;
+case 'toast-act':{const fn=toastActs[id];if(fn)fn();$('#'+id)?.remove();delete toastActs[id];break;}
+}});
+document.addEventListener('input',e=>{const t=e.target.closest('[data-input]');if(!t)return;const k=t.dataset.input,val=t.value;
+if(t.type==='range'){const pct=(val-t.min)/(t.max-t.min)*100;t.style.setProperty('--fill',pct+'%');const out=$('#out_'+k);if(out)out.textContent=val+(t.dataset.suf||'');}
+switch(k){
+case 'explode':S.explode=val/100;break;
+case 'torsoOp':S.torsoOp=val/100;break;
+case 'glow':S.glow=val/100;break;
+case 'rotSpeed':S.rotSpeed=val/100;break;
+case 'organSearch':{const q=val.toLowerCase();S.guideSearchQ=val;$$('#organList .organ-row').forEach(r=>{const o=OM[r.dataset.id];r.style.display=(!q||(o.name+' '+o.keywords).toLowerCase().includes(q))?'':'none';});
+const hit=ORGANS.find(o=>o.name.toLowerCase().startsWith(q))||ORGANS.find(o=>(o.name+' '+o.keywords).toLowerCase().includes(q));S.searchHi=q&&hit?hit.id:null;break;}
+case 'guideSearch':S.guideQ=val;syncGuideGrid();break;
+case 'glossSearch':S.glossQ=val;lSyncGloss();break;
+}});
+document.addEventListener('change',e=>{const t=e.target.closest('[data-input]');if(!t)return;const k=t.dataset.input;
+if(k==='quality'){S.quality=t.value;Scene.applyQuality();toast('Quality: '+t.value,'gauge');}
+if(k==='guideSort'){S.guideSort=t.value;syncGuideGrid();}
+if(k==='jspeed'){S.jrn.speed=+t.value;AU.click();}
+if(k==='cmpA'){S.cmpA=t.value;renderGuideBody();}
+if(k==='cmpB'){S.cmpB=t.value;renderGuideBody();}});
+document.addEventListener('keydown',e=>{
+if(e.key==='Escape'){closeModal();if($('.explorer')?.classList.contains('pseudo-fs'))toggleFS($('.explorer'));$('#mobileMenu').classList.remove('open');}
+if(S.route==='quiz'&&S.quiz.phase==='run'){if(['1','2','3','4'].includes(e.key))qAnswer(+e.key-1);if(e.key==='Enter')qNext();}
+if(S.route==='explorer'&&e.key==='Enter'&&document.activeElement?.id==='organSearch'&&S.searchHi)selectOrgan(S.searchHi,true);
+if(e.target.classList?.contains('organ-row')&&e.key==='Enter')selectOrgan(e.target.dataset.id,true);});
+document.addEventListener('pointerover',e=>{if(e.target.closest('button,a,.organ-row,.lbl,.jnode,.lrow'))AU.tick();});
+function toggleFS(el){if(!el)return;
+if(document.fullscreenElement){document.exitFullscreen?.();return;}
+if(el.classList.contains('pseudo-fs')){el.classList.remove('pseudo-fs');document.body.style.overflow='';$('#fsBtn')&&($('#fsBtn').innerHTML=icon('max',17));return;}
+if(el.requestFullscreen){el.requestFullscreen().catch(()=>{el.classList.add('pseudo-fs');document.body.style.overflow='hidden';});}
+else{el.classList.add('pseudo-fs');document.body.style.overflow='hidden';}
+$('#fsBtn')&&($('#fsBtn').innerHTML=icon('min',17));}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)$('#fsBtn')&&($('#fsBtn').innerHTML=icon('max',17));});
+
+/* ============================ 3D SCENE ============================ */
+const Scene={ok:false,failed:false,renderer:null,scene:null,camera:null,controls:null,mode:null,stageEl:null,mountEl:null,labelsEl:null,linesEl:null,tipEl:null,
+organs:{},meshes:[],torso:null,torsoMat:null,head:null,particles:null,glowSpr:null,reticle:null,bolus:null,bolusGlow:null,bolusLight:null,trail:null,trailHist:[],drops:[],
+explodeCur:0,tween:null,pointer:{x:0,y:0,dirty:false,down:false,dx:0,dy:0,t0:0},hoverId:null,clock:null,time:0,RO:null,idleTimer:0,jCurve:null,jRanges:null,labelSlots:{},ray:null,vec:null,platform:null,
+async init(){const lt=$('#loaderText');
+let THREE,OrbitControls;
+try{THREE=await import('three');({OrbitControls}=await import('three/addons/controls/OrbitControls.js'));}
+catch(err){this.failed=true;console.warn('3D unavailable:',err);return;}
+this.THREE=THREE;lt.textContent='BUILDING ANATOMY';
+try{this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});}
+catch(err){this.failed=true;return;}
+const R=this.renderer;R.setClearColor(0x000000,0);R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
+this.scene=new THREE.Scene();this.scene.fog=new THREE.FogExp2(0x05080f,.026);
+this.camera=new THREE.PerspectiveCamera(42,1,.1,100);this.camera.position.set(.6,.7,7.6);
+this.controls=new OrbitControls(this.camera,R.domElement);Object.assign(this.controls,{enableDamping:true,dampingFactor:.08,rotateSpeed:.9,minDistance:2.1,maxDistance:16,maxPolarAngle:Math.PI*.96,screenSpacePanning:true,autoRotateSpeed:.8});
+this.controls.target.set(0,.45,0);
+this.controls.addEventListener('start',()=>{this.tween=null;this.pointer.down=true;clearTimeout(this.idleTimer);this.hideHint();});
+this.controls.addEventListener('end',()=>{this.pointer.down=false;this.idleTimer=setTimeout(()=>{},3000);});
+this.ray=new THREE.Raycaster();this.vec=new THREE.Vector3();this.clock=new THREE.Clock();
+/* lights */
+const H=THREE.HemisphereLight;this.scene.add(new H(0x8fd8ff,0x0a1024,.55));
+const key=new THREE.DirectionalLight(0xfff2e0,2.4);key.position.set(4,6,6);this.scene.add(key);
+const rim=new THREE.DirectionalLight(0x22d3ee,1.6);rim.position.set(-5,3,-6);this.scene.add(rim);
+const fill=new THREE.PointLight(0xff8a3d,5,12,2);fill.position.set(-3,-1,4);this.scene.add(fill);
+this.buildEnv(THREE);lt.textContent='GROWING ORGANS';this.buildOrgans(THREE);this.buildJourney(THREE);
+lt.textContent='RENDERING THUMBNAILS';this.makeThumbs(THREE);
+this.bindCanvas();this.applyQuality();this.ok=true;
+this.RO=new ResizeObserver(()=>this.resize());
+requestAnimationFrame(t=>this.loop(t));},
+/* ---------- helpers ---------- */
+prof(t,stops){if(t<=stops[0][0])return stops[0][1];for(let i=1;i<stops.length;i++){if(t<=stops[i][0]){const[t0,v0]=stops[i-1],[t1,v1]=stops[i];const u=(t-t0)/(t1-t0),s=u*u*(3-2*u);return v0+(v1-v0)*s;}}return stops[stops.length-1][1];},
+tube(pts,radFn,tub=120,rad=12){const T=this.THREE,curve=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)),false,'catmullrom',.5);
+const frames=curve.computeFrenetFrames(tub,false),pos=[],norm=[],idx=[],P=new T.Vector3(),N=new T.Vector3();
+for(let i=0;i<=tub;i++){const t=i/tub;curve.getPointAt(t,P);const r=typeof radFn==='function'?radFn(t):radFn,n=frames.normals[i],b=frames.binormals[i];
+for(let j=0;j<=rad;j++){const v=j/rad*Math.PI*2,s=Math.sin(v),c=-Math.cos(v);N.set(c*n.x+s*b.x,c*n.y+s*b.y,c*n.z+s*b.z).normalize();
+pos.push(P.x+r*N.x,P.y+r*N.y,P.z+r*N.z);norm.push(N.x,N.y,N.z);}}
+for(let j=1;j<=tub;j++)for(let i=1;i<=rad;i++){const a=(rad+1)*(j-1)+(i-1),b=(rad+1)*j+(i-1),c=(rad+1)*j+i,d=(rad+1)*(j-1)+i;idx.push(a,b,d,b,c,d);}
+const g=new T.BufferGeometry();g.setIndex(idx);g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(norm,3));return{geo:g,curve};},
+noise(g,amt,f){const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const d=amt*Math.sin(x*f+y*f*1.3)*Math.cos(z*f*.8+y*f);p.setXYZ(i,x+n.getX(i)*d,y+n.getY(i)*d,z+n.getZ(i)*d);}g.computeVertexNormals();return g;},
+mat(color,extra={}){return new this.THREE.MeshStandardMaterial({color,roughness:.42,metalness:.05,emissive:color,emissiveIntensity:.18,...extra});},
+radialTex(stops,size=128){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');const g=x.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);stops.forEach(([o,col])=>g.addColorStop(o,col));x.fillStyle=g;x.fillRect(0,0,size,size);const t=new this.THREE.CanvasTexture(c);t.colorSpace=this.THREE.SRGBColorSpace;return t;},
+/* ---------- environment ---------- */
+buildEnv(T){
+const glowTex=this.radialTex([[0,'rgba(255,255,255,1)'],[.25,'rgba(255,255,255,.5)'],[1,'rgba(255,255,255,0)']]);this.glowTex=glowTex;
+const ringC=document.createElement('canvas');ringC.width=ringC.height=256;const rx=ringC.getContext('2d');rx.strokeStyle='#fff';rx.lineWidth=7;rx.beginPath();rx.arc(128,128,96,0,Math.PI*2);rx.stroke();rx.lineWidth=9;for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;rx.beginPath();rx.moveTo(128+Math.cos(a)*86,128+Math.sin(a)*86);rx.lineTo(128+Math.cos(a)*112,128+Math.sin(a)*112);rx.stroke();}
+const ringTex=new T.CanvasTexture(ringC);
+this.glowSpr=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false}));this.glowSpr.visible=false;this.scene.add(this.glowSpr);
+this.reticle=new T.Sprite(new T.SpriteMaterial({map:ringTex,transparent:true,opacity:.85,blending:T.AdditiveBlending,depthWrite:false,depthTest:false}));this.reticle.visible=false;this.reticle.renderOrder=990;this.scene.add(this.reticle);
+/* platform */
+const pg=new T.Group();
+const grid=new T.PolarGridHelper(2.1,12,5,60,0x1e4a6f,0x11263f);grid.material.transparent=true;grid.material.opacity=.4;pg.add(grid);
+const ring=new T.Mesh(new T.RingGeometry(2.06,2.12,80),new T.MeshBasicMaterial({color:0x22d3ee,transparent:true,opacity:.5,side:T.DoubleSide,blending:T.AdditiveBlending,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.005;pg.add(ring);this.platformRing=ring;
+const shadow=new T.Mesh(new T.PlaneGeometry(4.6,3),new T.MeshBasicMaterial({map:this.radialTex([[0,'rgba(0,0,0,.75)'],[.6,'rgba(0,0,0,.35)'],[1,'rgba(0,0,0,0)']]),transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.01;pg.add(shadow);
+pg.position.y=-2.36;this.scene.add(pg);this.platform=pg;
+/* particles */
+const N=500,pos=new Float32Array(N*3);this.pSpeed=new Float32Array(N);
+for(let i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*13;pos[i*3+1]=-2.4+Math.random()*7;pos[i*3+2]=-5+Math.random()*7;this.pSpeed[i]=.03+Math.random()*.1;}
+const pgeo=new T.BufferGeometry();pgeo.setAttribute('position',new T.BufferAttribute(pos,3));
+this.particles=new T.Points(pgeo,new T.PointsMaterial({color:0x67e8f9,size:.045,transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false,sizeAttenuation:true}));this.scene.add(this.particles);},
+/* ---------- organs ---------- */
+buildOrgans(T){
+const add=(id,group)=>{group.traverse(m=>{if(m.isMesh){m.userData.organId=id;this.meshes.push(m);}});
+const box=new T.Box3().setFromObject(group),c=box.getCenter(new T.Vector3()),sph=box.getBoundingSphere(new T.Sphere());
+this.organs[id]={group,center:c,radius:sph.radius,presence:1,hoverAmt:0,mats:[]};
+group.traverse(m=>{if(m.isMesh&&m.material.emissive)this.organs[id].mats.push(m.material);});
+this.scene.add(group);};
+/* torso hologram */
+const prof=[[.34,2.35],[.5,2.2],[1.05,2.0],[1.28,1.8],[1.22,1.35],[1.08,.9],[.98,.4],[.96,0],[1.02,-.5],[1.14,-1.0],[1.16,-1.5],[1.05,-1.95],[.88,-2.25],[.55,-2.32],[0,-2.32]];
+const lathe=new T.LatheGeometry(prof.map(([r,y])=>new T.Vector2(r,y)),56);
+this.torsoMat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTime:{value:0},uOp:{value:.16},uCol:{value:new T.Color(0x2a5fa8)},uRim:{value:new T.Color(0x22d3ee)}},
+vertexShader:`varying vec3 vN;varying vec3 vV;varying float vY;void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);vY=position.y;gl_Position=projectionMatrix*mv;}`,
+fragmentShader:`uniform float uTime,uOp;uniform vec3 uCol,uRim;varying vec3 vN;varying vec3 vV;varying float vY;
+void main(){float fr=pow(1.0-abs(dot(normalize(vN),normalize(vV))),2.1);float scan=0.05*sin(vY*24.0-uTime*1.8);
+float a=uOp*(0.3+0.9*fr)+scan*uOp;gl_FragColor=vec4(mix(uCol,uRim,fr),max(a,0.0));}`});
+const torso=new T.Group();
+const body=new T.Mesh(lathe,this.torsoMat);body.scale.z=.62;torso.add(body);
+const head=new T.Mesh(new T.SphereGeometry(.58,36,26),this.torsoMat);head.scale.set(.85,1.05,.9);head.position.set(0,3.02,.05);torso.add(head);
+const neck=new T.Mesh(new T.CylinderGeometry(.3,.36,.5,24),this.torsoMat);neck.position.set(0,2.5,.02);neck.scale.z=.8;torso.add(neck);
+this.torso=torso;this.scene.add(torso);
+/* mouth */
+{const g=new T.Group(),m=this.mat(0xff8fa3),dark=this.mat(0x5c1a24,{emissiveIntensity:.05,roughness:.6});
+const lips=new T.Mesh(new T.TorusGeometry(.15,.052,14,32),m);lips.position.set(0,2.94,.46);lips.scale.y=.62;g.add(lips);
+const cav=new T.Mesh(new T.SphereGeometry(.115,20,16),dark);cav.position.set(0,2.94,.4);g.add(cav);
+const toothM=this.mat(0xf5f0e8,{emissiveIntensity:.04,roughness:.3});
+for(let r=0;r<2;r++)for(let i=0;i<7;i++){const a=(i/6-.5)*Math.PI*.85;const th=new T.Mesh(new T.BoxGeometry(.034,.045,.03),toothM);
+th.position.set(Math.sin(a)*.1,2.94+(r?-.048:.048),.42+Math.cos(a)*.055);th.rotation.y=a;g.add(th);}
+const tongue=new T.Mesh(new T.SphereGeometry(.07,14,10),this.mat(0xd05a6e,{emissiveIntensity:.08}));tongue.scale.set(1,.45,1.2);tongue.position.set(0,2.9,.42);g.add(tongue);
+add('mouth',g);this.organs.mouth.explode=new T.Vector3(0,1.0,1.1);}
+/* pharynx */
+{const g=new T.Group();const{geo}=this.tube([[0,2.86,.18],[0,2.66,.08],[0,2.42,.02]],.1,26,12);
+g.add(new T.Mesh(geo,this.mat(0xb388ff)));add('pharynx',g);this.organs.pharynx.explode=new T.Vector3(-.7,.7,1.0);}
+/* esophagus */
+{const g=new T.Group();const{geo}=this.tube([[0,2.42,.02],[0,1.9,-.02],[.03,1.35,0],[.1,.95,.05],[.2,.72,.1],[.26,.6,.12]],.075,70,10);
+g.add(new T.Mesh(geo,this.mat(0xffb454)));add('esophagus',g);this.organs.esophagus.explode=new T.Vector3(-1.3,.35,.9);}
+/* stomach */
+{const g=new T.Group();const pts=[[.26,.6,.12],[.5,.66,.22],[.64,.44,.3],[.6,.22,.32],[.45,.02,.3],[.26,-.02,.28],[.12,.02,.26]];
+const{geo,curve}=this.tube(pts,t=>this.prof(t,[[0,.09],[.22,.3],[.5,.27],[.8,.15],[1,.09]]),110,18);
+this.noise(geo,.012,9);const m=this.mat(0xff6b52,{roughness:.36});g.add(new T.Mesh(geo,m));
+[0,1].forEach(i=>{const p=curve.getPointAt(i),cap=new T.Mesh(new T.SphereGeometry(i?.088:.088,14,10),m);cap.position.copy(p);g.add(cap);});
+add('stomach',g);this.organs.stomach.explode=new T.Vector3(1.35,.45,1.0);}
+/* liver */
+{const g=new T.Group();const geo=new T.SphereGeometry(1,48,30);const p=geo.attributes.position;
+for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const tx=Math.max(0,x);y*=1-.5*tx;z*=1-.3*tx;if(y<0)y*=.72;p.setXYZ(i,x,y,z);}
+geo.computeVertexNormals();this.noise(geo,.02,5);
+const liv=new T.Mesh(geo,this.mat(0xe0455e,{roughness:.34}));liv.scale.set(.78,.4,.5);liv.position.set(-.42,.78,.22);liv.rotation.set(0,.15,-.12);g.add(liv);
+add('liver',g);this.organs.liver.explode=new T.Vector3(-1.7,.75,.8);}
+/* gallbladder */
+{const g=new T.Group();const m=this.mat(0x7ed957,{roughness:.3});
+const gb=new T.Mesh(new T.SphereGeometry(1,20,16),m);gb.scale.set(.1,.17,.1);gb.position.set(-.25,.5,.42);gb.rotation.z=.35;g.add(gb);
+const{geo}=this.tube([[-.24,.42,.4],[-.18,.15,.32],[-.12,-.1,.22]],.024,26,8);g.add(new T.Mesh(geo,m));
+add('gallbladder',g);this.organs.gallbladder.explode=new T.Vector3(-1.15,-.15,1.35);}
+/* pancreas */
+{const g=new T.Group();const{geo}=this.tube([[-.12,-.05,.12],[.1,.08,.06],[.4,.16,0],[.68,.24,-.04]],t=>this.prof(t,[[0,.13],[.4,.1],[1,.055]]),60,12);
+this.noise(geo,.015,14);const m=this.mat(0xffd93b,{roughness:.5});g.add(new T.Mesh(geo,m));
+const hd=new T.Mesh(new T.SphereGeometry(.125,16,12),m);hd.position.set(-.12,-.05,.12);g.add(hd);
+add('pancreas',g);this.organs.pancreas.explode=new T.Vector3(1.5,-.35,1.2);}
+/* small intestine */
+{const pts=[[.12,.02,.26],[-.05,-.08,.22],[-.18,-.22,.16],[-.1,-.34,.2]];
+const rows=7;for(let r=0;r<rows;r++){const y=-.44-r*.118,dir=r%2?-1:1,amp=.52*(r===0||r===rows-1?.75:1);
+for(let k=0;k<3;k++){const u=k/2,x=dir*(-amp+2*amp*u);pts.push([x,y+(k===1?.03:-.01),.26+(k%2?.12:0)+.03*Math.sin(r*2+k)]);}}
+pts.push([-.5,-1.3,.26],[-.62,-1.32,.26]);
+const g=new T.Group();const{geo}=this.tube(pts,t=>.095+.011*Math.sin(t*Math.PI*2*26),380,10);
+g.add(new T.Mesh(geo,this.mat(0xff7ac8,{roughness:.4})));add('small',g);this.organs.small.explode=new T.Vector3(0,-.55,1.8);this.smallPts=pts;}
+/* large intestine */
+{const pts=[[-.68,-1.34,.26],[-.72,-.9,.24],[-.72,-.3,.22],[-.7,.08,.24],[-.58,.2,.32],[-.25,.12,.4],[.1,.06,.44],[.45,.14,.38],[.68,.26,.3],[.72,-.2,.24],[.72,-.75,.22],[.68,-1.15,.2],[.5,-1.42,.18],[.22,-1.56,.12],[.06,-1.68,.1]];
+const g=new T.Group();const{geo}=this.tube(pts,t=>.138*(1+.17*Math.sin(t*Math.PI*2*21)),240,14);
+const m=this.mat(0x4dd6c1,{roughness:.4});g.add(new T.Mesh(geo,m));
+const{geo:app}=this.tube([[-.68,-1.36,.26],[-.73,-1.48,.24],[-.75,-1.56,.22]],.032,16,8);g.add(new T.Mesh(app,m));
+const cec=new T.Mesh(new T.SphereGeometry(.155,16,12),m);cec.position.set(-.68,-1.33,.26);g.add(cec);
+add('colon',g);this.organs.colon.explode=new T.Vector3(0,-.1,1.05);this.colonPts=pts;}
+/* rectum */
+{const g=new T.Group();const{geo}=this.tube([[.06,-1.7,.1],[.04,-1.86,.06],[.03,-2.0,.02]],t=>this.prof(t,[[0,.1],[1,.075]]),30,12);
+g.add(new T.Mesh(geo,this.mat(0x5aa9ff)));add('rectum',g);this.organs.rectum.explode=new T.Vector3(.9,-.9,1.1);}
+/* anus */
+{const g=new T.Group();const m=this.mat(0x8f9fff);
+const ring=new T.Mesh(new T.TorusGeometry(.07,.028,12,24),m);ring.position.set(.03,-2.08,0);ring.rotation.x=Math.PI/2;g.add(ring);
+const canal=new T.Mesh(new T.CylinderGeometry(.058,.062,.1,14),m);canal.position.set(.03,-2.03,.01);g.add(canal);
+add('anus',g);this.organs.anus.explode=new T.Vector3(0,-1.35,1.3);}},
+/* ---------- journey engine ---------- */
+buildJourney(T){
+const mouth=[[0,2.94,.5],[0,2.94,.42],[0,2.9,.3]],ph=[[0,2.86,.18],[0,2.66,.08],[0,2.42,.02]],
+eso=[[0,1.9,-.02],[.03,1.35,0],[.1,.95,.05],[.2,.72,.1],[.26,.6,.12]],
+sto=[[.5,.66,.22],[.64,.44,.3],[.6,.22,.32],[.45,.02,.3],[.26,-.02,.28],[.12,.02,.26]],
+rect=[[.04,-1.86,.06],[.03,-2.0,.02]],anus=[[.03,-2.08,0],[.03,-2.16,0]];
+const all=[...mouth,...ph,...eso,...sto,...this.smallPts,...this.colonPts,...rect,...anus];
+this.jCurve=new T.CatmullRomCurve3(all.map(p=>new T.Vector3(...p)),false,'catmullrom',.5);
+const bounds=[[0,2.94,.5],[0,2.86,.18],[.26,.6,.12],[.12,.02,.26],[-.68,-1.34,.26],[.06,-1.7,.1],[.03,-2.08,0],[.03,-2.16,0]].map(p=>new T.Vector3(...p));
+const samples=[];for(let i=0;i<=1400;i++)samples.push(this.jCurve.getPointAt(i/1400));
+const us=bounds.map(b=>{let bi=0,bd=1e9;samples.forEach((s,i)=>{const d=s.distanceToSquared(b);if(d<bd){bd=d;bi=i;}});return bi/1400;});
+this.jRanges=[];for(let i=0;i<7;i++)this.jRanges.push([us[i],us[i+1]]);
+/* bolus */
+const bg=new T.Group();
+this.bolusMesh=new T.Mesh(new T.SphereGeometry(.09,20,16),new T.MeshStandardMaterial({color:0xd98a4b,emissive:0xd98a4b,emissiveIntensity:1.6,roughness:.3}));bg.add(this.bolusMesh);
+this.bolusGlow=new T.Sprite(new T.SpriteMaterial({map:this.glowTex,color:0xffb454,transparent:true,opacity:.9,blending:T.AdditiveBlending,depthWrite:false,depthTest:false}));this.bolusGlow.scale.setScalar(.9);this.bolusGlow.renderOrder=995;bg.add(this.bolusGlow);
+this.bolusLight=new T.PointLight(0xffa64d,7,3.5,2);bg.add(this.bolusLight);
+bg.visible=false;this.bolus=bg;this.scene.add(bg);
+/* trail */
+this.trail=new T.InstancedMesh(new T.SphereGeometry(1,8,8),new T.MeshBasicMaterial({transparent:true,opacity:.45,blending:T.AdditiveBlending,depthTest:false,depthWrite:false,color:0xffb454}),24);
+this.trail.renderOrder=994;this.trail.instanceMatrix.setUsage(T.DynamicDrawUsage);this.trail.visible=false;this.trail.frustumCulled=false;this.scene.add(this.trail);
+/* duct droplets */
+const mk=(pts,col)=>{const{curve}=this.tube(pts,.01,10,6);const arr=[];for(let i=0;i<3;i++){const s=new T.Mesh(new T.SphereGeometry(.035,10,8),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.95,blending:T.AdditiveBlending,depthTest:false,depthWrite:false}));s.visible=false;s.renderOrder=993;this.scene.add(s);arr.push(s);}return{curve,arr};};
+this.drops=[mk([[-.25,.5,.42],[-.18,.15,.32],[-.12,-.1,.22]],0x7ed957),mk([[.1,.08,.06],[-.02,-.04,.14],[-.1,-.12,.2]],0xffd93b)];},
+journeyReset(){if(this.bolus)this.bolus.visible=false;if(this.trail)this.trail.visible=false;this.drops.forEach(d=>d.arr.forEach(s=>s.visible=false));this.trailHist=[];},
+journeyStageFly(i){const map=['mouth','esophagus','stomach','small','colon','rectum','anus'];const o=this.organs[map[i]];if(!o)return;
+const target=i===1?new this.THREE.Vector3(.05,1.6,.05):o.center.clone();
+const dist=clamp(o.radius*3.6,2.6,6.5);const dir=this.camera.position.clone().sub(this.controls.target).normalize();
+this.flyTo(target.clone().add(dir.multiplyScalar(dist)).add(new this.THREE.Vector3(0,.25,0)),target,1.2);this.trailHist=[];},
+/* ---------- thumbnails ---------- */
+makeThumbs(T){try{
+const tr=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});tr.setSize(320,240);tr.setClearColor(0x000000,0);tr.outputColorSpace=T.SRGBColorSpace;tr.toneMapping=T.ACESFilmicToneMapping;tr.toneMappingExposure=1.2;
+const sc=new T.Scene();sc.add(new T.HemisphereLight(0xbfe8ff,0x0a1024,.7));
+const k=new T.DirectionalLight(0xfff2e0,2.6);k.position.set(3,4,5);sc.add(k);
+const r=new T.DirectionalLight(0x22d3ee,1.8);r.position.set(-4,2,-3);sc.add(r);
+const cam=new T.PerspectiveCamera(38,320/240,.01,50);
+ORGANS.forEach(o=>{const org=this.organs[o.id];if(!org)return;const clone=org.group.clone();clone.position.sub(org.center);sc.add(clone);
+const d=org.radius*2.7;cam.position.set(d*.55,d*.4,d);cam.lookAt(0,0,0);tr.render(sc,cam);
+o.thumb=tr.domElement.toDataURL('image/png');sc.remove(clone);});
+tr.dispose();tr.forceContextLoss?.();}catch(e){console.warn('thumbs failed',e)}},
+/* ---------- mount / resize ---------- */
+mount(stageEl,mode){if(!stageEl)return;if(this.failed||!this.ok){stageEl.querySelector('.stage-mount').innerHTML=`<div class="stage-fallback">${icon('cube',40,'color:var(--cyan)')}<h3>3D view unavailable</h3><p style="max-width:340px;font-size:13px">Your browser could not start WebGL (or the 3D library failed to load). Every lesson, organ profile and quiz still works.</p><a class="btn btn-p btn-sm" href="#/organs">Open the Organ Guide</a></div>`;return;}
+this.mode=mode;this.stageEl=stageEl;this.mountEl=stageEl.querySelector('.stage-mount');this.labelsEl=stageEl.querySelector('.stage-labels');this.linesEl=stageEl.querySelector('.stage-lines');this.tipEl=stageEl.querySelector('.stage-tip');
+this.mountEl.replaceChildren(this.renderer.domElement);this.RO.disconnect();this.RO.observe(this.mountEl);
+this.buildLabels();this.resize();
+if(mode==='home'){this.controls.autoRotate=!RM;this.controls.autoRotateSpeed=.7;}
+if(mode==='journey'){S.jrn.started&&!S.jrn.done&&this.journeyStageFly(S.jrn.stage);}
+if(mode==='explorer'&&S.selected)this.focusOrgan(S.selected,false);},
+unmount(){this.mode=null;this.stageEl=null;this.mountEl=null;this.labelsEl=null;this.linesEl=null;this.tipEl=null;this.hoverId=null;this.RO?.disconnect();},
+resize(){if(!this.mountEl||!this.renderer)return;const w=this.mountEl.clientWidth,h=this.mountEl.clientHeight;if(!w||!h)return;
+this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();
+this.linesEl?.setAttribute('viewBox',`0 0 ${w} ${h}`);},
+applyQuality(){if(!this.renderer)return;const q=S.quality,dpr=devicePixelRatio||1;
+this.renderer.setPixelRatio(q==='high'?Math.min(dpr,2):q==='medium'?Math.min(dpr,1.5):1);
+this.particles.geometry.setDrawRange(0,q==='high'?500:q==='medium'?260:110);this.resize();},
+hideHint(){const h=$('#expHint');if(h){h.style.transition='opacity .5s';h.style.opacity=0;setTimeout(()=>h.remove(),550);store.set('de_hint',true);}},
+/* ---------- labels ---------- */
+buildLabels(){if(!this.labelsEl)return;this.labelsEl.innerHTML='';this.linesEl.innerHTML='';this.labelSlots={};
+ORGANS.forEach(o=>{const chip=document.createElement('button');chip.className='lbl';chip.dataset.action='select';chip.dataset.id=o.id;
+chip.innerHTML=`<span class="dot" style="background:${o.color};box-shadow:0 0 6px ${o.color}"></span>${o.name}`;
+chip.addEventListener('pointerenter',()=>{this.hoverId=o.id;});chip.addEventListener('pointerleave',()=>{if(this.hoverId===o.id)this.hoverId=null;});
+this.labelsEl.appendChild(chip);
+const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('stroke',o.color);p.setAttribute('stroke-width','1.3');p.setAttribute('fill','none');p.setAttribute('opacity','.55');
+const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r','3');c.setAttribute('fill',o.color);
+this.linesEl.appendChild(p);this.linesEl.appendChild(c);this.labelSlots[o.id]={chip,path:p,circ:c};});},
+updateLabels(){if(!this.labelsEl)return;const show=S.labels&&this.mode==='explorer'&&!S.jrn.active;
+this.labelsEl.style.display=show?'':'none';this.linesEl.style.display=show?'':'none';if(!show)return;
+const w=this.mountEl.clientWidth,h=this.mountEl.clientHeight,V=this.vec;
+const items=[];ORGANS.forEach(o=>{const org=this.organs[o.id];const slot=this.labelSlots[o.id];if(!org||!slot)return;
+V.copy(org.center).add(org.group.position).project(this.camera);
+const vis=V.z<1&&org.presence>.3&&!(S.isolated&&S.isolated!==o.id);
+slot.chip.style.display=vis?'':'none';slot.path.style.display=vis?'':'none';slot.circ.style.display=vis?'':'none';
+if(!vis)return;const ax=(V.x*.5+.5)*w,ay=(-V.y*.5+.5)*h;
+items.push({o,slot,ax,ay,side:org.center.x<-.12?0:org.center.x>.12?1:(['mouth','rectum'].includes(o.id)?1:0)});});
+[0,1].forEach(side=>{const arr=items.filter(i=>i.side===side).sort((a,b)=>a.ay-b.ay);
+arr.forEach((it,i)=>{const y=arr.length===1?h*.5:lerp(h*.12,h*.86,i/(arr.length-1));
+const chipW=it.slot.chip.offsetWidth||90,x=side===0?12:w-12-chipW;
+it.slot.chip.style.transform=`translate(${x}px,${y-13}px)`;
+const ex=side===0?x+chipW:x,mx=lerp(ex,it.ax,.5);
+it.slot.path.setAttribute('d',`M ${ex} ${y} L ${mx} ${y} L ${it.ax} ${it.ay}`);
+it.slot.circ.setAttribute('cx',it.ax);it.slot.circ.setAttribute('cy',it.ay);});});},
+/* ---------- pointer / picking ---------- */
+bindCanvas(){const cv=this.renderer.domElement;
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();this.pointer.x=((e.clientX-r.left)/r.width)*2-1;this.pointer.y=-((e.clientY-r.top)/r.height)*2+1;this.pointer.dirty=true;this.pointer.px=e.clientX-r.left;this.pointer.py=e.clientY-r.top;});
+cv.addEventListener('pointerdown',e=>{this.pointer.dx=e.clientX;this.pointer.dy=e.clientY;this.pointer.t0=performance.now();});
+cv.addEventListener('pointerup',e=>{const moved=Math.hypot(e.clientX-this.pointer.dx,e.clientY-this.pointer.dy);
+if(moved<6&&performance.now()-this.pointer.t0<400)this.pick(true);});
+cv.addEventListener('pointerleave',()=>{this.hoverId=null;if(this.tipEl)this.tipEl.style.display='none';});},
+pick(click){if(!this.mountEl)return;this.ray.setFromCamera(this.pointer,this.camera);
+const targets=this.meshes.filter(m=>{const org=this.organs[m.userData.organId];return org&&org.group.visible&&org.presence>.25;});
+const hit=this.ray.intersectObjects(targets,false)[0];const id=hit?hit.object.userData.organId:null;
+if(click){if(!id)return;
+if(this.mode==='home'){location.hash='#/explorer?organ='+id;return;}
+if(this.mode==='journey'){const si=JSTAGES.findIndex(s=>s.organ===id||(s.organ==='esophagus'&&id==='pharynx'));
+if(si>=0)jGoto(si);else toast(`${OM[id].name} is an accessory organ — it adds juices during stage 4.`,'droplet');return;}
+selectOrgan(id,true);return;}
+this.hoverId=id;const cv=this.renderer.domElement;cv.style.cursor=id?'pointer':'';
+if(this.tipEl){if(id&&this.mode!=='journey'&&matchMedia('(pointer:fine)').matches){this.tipEl.style.display='block';this.tipEl.style.left=this.pointer.px+'px';this.tipEl.style.top=this.pointer.py+'px';
+this.tipEl.innerHTML=`<span style="color:${OM[id].color}">●</span> ${OM[id].name}<small>click to inspect</small>`;}
+else this.tipEl.style.display='none';}},
+/* ---------- camera ---------- */
+flyTo(pos,target,dur=1.1){this.tween={p0:this.camera.position.clone(),p1:pos,t0:this.controls.target.clone(),t1:target,t:0,dur};},
+focusOrgan(id,fly=true){const org=this.organs[id];if(!org||!this.ok)return;
+const target=org.center.clone().add(org.group.position);const dist=clamp(org.radius*3.4,2.3,6);
+const dir=this.camera.position.clone().sub(this.controls.target).normalize();
+if(fly)this.flyTo(target.clone().add(dir.multiplyScalar(dist)).add(new this.THREE.Vector3(0,.15,0)),target,1.1);},
+view(v){const d=7.4,t=new this.THREE.Vector3(0,.45,0);
+const P={front:[0,.5,d],back:[0,.5,-d],left:[-d,.5,0],right:[d,.5,0],reset:[.6,.7,7.6]}[v]||[.6,.7,7.6];
+this.flyTo(new this.THREE.Vector3(...P),t,1.1);},
+screenshot(){if(!this.ok||!this.mountEl){toast('3D view not available.','cx');return;}
+this.renderer.setClearColor(0x060b16,1);this.renderer.render(this.scene,this.camera);
+const url=this.renderer.domElement.toDataURL('image/png');this.renderer.setClearColor(0x000000,0);
+const a=document.createElement('a');a.href=url;a.download='digestive-explorer.png';a.click();toast('Screenshot exported as PNG.','download');AU.click();},
+/* ---------- main loop ---------- */
+loop(){requestAnimationFrame(()=>this.loop());if(!this.ok)return;
+const dt=Math.min(this.clock.getDelta(),.05);this.time+=dt;
+if(!this.mountEl||!this.mode)return;
+const T=this.THREE,J=S.jrn,jActive=J.active&&J.started;
+/* tween */
+if(this.tween){const tw=this.tween;tw.t+=dt/tw.dur;const k=easeIO(clamp(tw.t,0,1));
+this.camera.position.lerpVectors(tw.p0,tw.p1,k);this.controls.target.lerpVectors(tw.t0,tw.t1,k);if(tw.t>=1)this.tween=null;}
+this.controls.autoRotate=this.mode==='home'?!RM:(S.autoRot&&!jActive&&!this.pointer.down&&!RM);
+this.controls.autoRotateSpeed=this.mode==='home'?.7:S.rotSpeed*2;
+this.controls.update();
+/* explode */
+this.explodeCur+=(S.explode-this.explodeCur)*Math.min(1,dt*5);
+/* presence + emissive + explode positions */
+const sel=S.selected,hov=this.hoverId||S.searchHi;
+ORGANS.forEach((o,i)=>{const org=this.organs[o.id];if(!org)return;
+let target=1;
+if(jActive){const stOrg=JSTAGES[J.stage].organ;const isAct=o.id===stOrg||(stOrg==='esophagus'&&o.id==='pharynx');
+target=o.tag==='Accessory organ'?.55:isAct?.62:.3;if(J.done)target=.7;}
+else if(S.isolated)target=o.id===S.isolated?1:.04;
+else if(S.hidden.has(o.id))target=0;
+org.presence+=(target-org.presence)*Math.min(1,dt*6);
+org.group.visible=org.presence>.02;
+org.group.position.copy(org.explode).multiplyScalar(jActive?0:this.explodeCur);
+const hoverT=(hov===o.id&&!jActive)?1:0;org.hoverAmt+=(hoverT-org.hoverAmt)*Math.min(1,dt*10);
+const selAmt=sel===o.id&&!jActive?.45+.15*Math.sin(this.time*3):0;
+const jActAmt=jActive&&(o.id===JSTAGES[J.stage].organ)?.5+.25*Math.sin(this.time*4):0;
+const breathe=.05*Math.sin(this.time*1.2+i*1.7);
+const ei=(.18+breathe+org.hoverAmt*.55+selAmt+jActAmt)*S.glow;
+org.mats.forEach(m=>{m.emissiveIntensity=Math.max(.02,ei);m.opacity=org.presence;m.transparent=org.presence<.985;});
+const sc=1+org.hoverAmt*.028;org.group.scale.setScalar(sc);});
+/* torso */
+const torsoTarget=(S.torsoOn?S.torsoOp:0)*(jActive?.3:1)*(S.isolated?.2:1)*(1-.65*this.explodeCur);
+this.torsoMat.uniforms.uOp.value+=(torsoTarget-this.torsoMat.uniforms.uOp.value)*Math.min(1,dt*6);
+this.torsoMat.uniforms.uTime.value=this.time;this.torso.visible=this.torsoMat.uniforms.uOp.value>.004;
+/* particles */
+this.particles.visible=S.particles;
+if(S.particles){const p=this.particles.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)+this.pSpeed[i]*dt;if(y>4.8)y=-2.4;p.setY(i,y);}p.needsUpdate=true;}
+this.platformRing.rotation.z+=dt*.15;
+/* reticle + glow */
+const focusOrg=sel&&!jActive?this.organs[sel]:null;
+if(focusOrg&&focusOrg.presence>.3){const o=OM[sel],c=focusOrg.center.clone().add(focusOrg.group.position);
+this.reticle.visible=true;this.reticle.position.copy(c);this.reticle.material.color.set(o.color);
+const rs=focusOrg.radius*2.6*(1+.05*Math.sin(this.time*2.5));this.reticle.scale.setScalar(rs);
+this.glowSpr.visible=true;this.glowSpr.position.copy(c);this.glowSpr.material.color.set(o.color);this.glowSpr.material.opacity=.35+.1*Math.sin(this.time*2.5);this.glowSpr.scale.setScalar(focusOrg.radius*3.4);}
+else{this.reticle.visible=false;this.glowSpr.visible=false;}
+/* hover raycast */
+if(this.pointer.dirty&&!this.pointer.down){this.pointer.dirty=false;this.pick(false);}
+/* journey */
+if(jActive){this.updateJourney(dt);}else if(this.bolus.visible){this.journeyReset();}
+jFrame();this.updateLabels();
+this.renderer.render(this.scene,this.camera);},
+updateJourney(dt){const T=this.THREE,J=S.jrn;
+if(J.playing&&!J.done){J.t+=dt*J.speed/JSTAGES[J.stage].dur;
+if(J.t>=1){if(J.stage>=6){jFinish();}else{J.stage++;J.t=0;jSyncCard();jSyncRail();this.journeyStageFly(J.stage);AU.chime();}}}
+const[u0,u1]=this.jRanges[J.stage];const u=lerp(u0,u1,easeIO(clamp(J.t,0,1)));
+const pos=this.jCurve.getPointAt(clamp(u,0,1));
+const st=JSTAGES[J.stage];
+if(J.stage===0){pos.x+=Math.sin(this.time*9)*.02;pos.y+=Math.cos(this.time*7)*.015;}
+if(J.stage===2){pos.x+=Math.sin(J.t*Math.PI*5)*.07;pos.y+=Math.cos(J.t*Math.PI*5)*.05;}
+this.bolus.visible=true;this.bolus.position.copy(pos);
+const bs=st.scale*(1+.07*Math.sin(this.time*7));this.bolusMesh.scale.setScalar(bs);
+const col=new T.Color(st.color);this.bolusMesh.material.color.lerp(col,.08);this.bolusMesh.material.emissive.lerp(col,.08);
+this.bolusGlow.material.color.lerp(col,.08);this.bolusGlow.scale.setScalar(.6+bs*.5);this.bolusLight.color.lerp(col,.08);
+/* trail */
+this.trail.visible=true;this.trailHist.unshift(pos.clone());if(this.trailHist.length>24)this.trailHist.length=24;
+const M=new T.Matrix4();for(let i=0;i<24;i++){const p=this.trailHist[Math.min(i,this.trailHist.length-1)]||pos;const s=Math.max(.001,(1-i/24)*.075*st.scale);
+M.makeScale(s,s,s);M.setPosition(p);this.trail.setMatrixAt(i,M);}
+this.trail.instanceMatrix.needsUpdate=true;this.trail.material.color.lerp(col,.08);
+/* duct droplets during small-intestine stage */
+const dropOn=J.stage===3&&J.t<.45&&!J.done;
+this.drops.forEach((d,di)=>{d.arr.forEach((s,i)=>{s.visible=dropOn;if(dropOn){const du=(this.time*.55+i/3)%1;s.position.copy(d.curve.getPointAt(du));s.scale.setScalar(.6+.5*Math.sin(du*Math.PI));}});});
+if(dropOn){['gallbladder','pancreas'].forEach(id=>{const org=this.organs[id];org.mats.forEach(m=>m.emissiveIntensity=(.6+.3*Math.sin(this.time*5))*S.glow);});}
+/* camera gently follows bolus */
+if(!this.pointer.down&&!this.tween){this.controls.target.lerp(pos,1-Math.exp(-dt*2.2));}}
+};
+
+/* ============================ BOOT ============================ */
+(async function boot(){
+renderNav();route();
+const t0=performance.now();
+await Scene.init();
+const wait=Math.max(0,750-(performance.now()-t0));
+await new Promise(r=>setTimeout(r,wait));
+$('#loader').classList.add('hide');
+if(Scene.failed){/* re-render current page so stage shows fallback */route();}
+else{route();}
+setTimeout(()=>{if(!store.get('de_hint',false)&&S.route==='home')toast('Tip: every organ in the model is clickable.','bulb');},2200);
+})();
+</script>
+</body>
+</html>
